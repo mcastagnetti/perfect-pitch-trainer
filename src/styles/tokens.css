@@ -74,6 +74,7 @@
   --shadow-md: 0 6px 16px rgb(31 36 48 / 10%);
   --touch-target: 48px;
   --column-max-width: 480px;
+  --bottom-nav-base: 60px;
 
   /* Safe areas for installed PWA mode */
   --safe-top: env(safe-area-inset-top, 0px);

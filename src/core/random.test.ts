@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRng, pickOne, randomInt } from './random';
+import { createRng, pickOne, pickWeighted, randomInt } from './random';
 
 describe('createRng', () => {
   it('replays the same sequence for the same seed', () => {
@@ -41,5 +41,29 @@ describe('pickOne', () => {
 
   it('rejects an empty list', () => {
     expect(() => pickOne(() => 0, [])).toThrow(RangeError);
+  });
+});
+
+describe('pickWeighted', () => {
+  const items = ['a', 'b', 'c'] as const;
+  const weights = [1, 2, 1];
+
+  it('maps the rng onto cumulative weights', () => {
+    expect(pickWeighted(() => 0, items, weights)).toBe('a');
+    expect(pickWeighted(() => 0.24, items, weights)).toBe('a');
+    expect(pickWeighted(() => 0.25, items, weights)).toBe('b');
+    expect(pickWeighted(() => 0.74, items, weights)).toBe('b');
+    expect(pickWeighted(() => 0.75, items, weights)).toBe('c');
+    expect(pickWeighted(() => 0.999999, items, weights)).toBe('c');
+  });
+
+  it('never picks a zero-weight item', () => {
+    expect(pickWeighted(() => 0.999999, ['a', 'b'], [1, 0])).toBe('a');
+  });
+
+  it('rejects empty lists, mismatched lengths and non-positive totals', () => {
+    expect(() => pickWeighted(() => 0, [], [])).toThrow(RangeError);
+    expect(() => pickWeighted(() => 0, ['a'], [1, 2])).toThrow(RangeError);
+    expect(() => pickWeighted(() => 0, ['a'], [0])).toThrow(RangeError);
   });
 });

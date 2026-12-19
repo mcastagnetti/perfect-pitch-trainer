@@ -38,7 +38,12 @@
     "accuracy": "Précision",
     "detail": "{correct} bonnes réponses sur {answered}",
     "again": "Nouvelle session",
-    "home": "Accueil"
+    "home": "Accueil",
+    "perNote": "Précision par note",
+    "noteAccuracyLabel": "Précision de la session",
+    "notHeard": "Pas entendue",
+    "fragile": "Fragile",
+    "fragileHint": "Les notes fragiles reviennent plus souvent jusqu'à ce qu'elles soient de nouveau solides."
   },
   "streak": {
     "label": "Série",
@@ -124,5 +129,63 @@
     "updateAvailable": "Une nouvelle version est prête.",
     "reload": "Recharger",
     "later": "Plus tard"
+  },
+  "nav": {
+    "label": "Principale",
+    "home": "Accueil",
+    "progress": "Progrès",
+    "badges": "Badges",
+    "settings": "Réglages"
+  },
+  "placeholder": {
+    "comingSoon": "Bientôt disponible."
+  },
+  "settings": {
+    "title": "Réglages",
+    "increase": "Augmenter",
+    "decrease": "Diminuer",
+    "practice": {
+      "title": "Entraînement",
+      "sessionLength": "Longueur d'une session",
+      "sessionLengthHint": "Questions par session",
+      "dailyGoal": "Objectif quotidien",
+      "dailyGoalHint": "Sessions par jour"
+    },
+    "display": {
+      "title": "Affichage",
+      "language": "Langue",
+      "notation": "Nom des notes",
+      "blackKeys": "Touches noires",
+      "coloredButtons": "Boutons de réponse colorés",
+      "coloredButtonsHint": "Désactivé par défaut, pour répondre à l'oreille et pas à la couleur."
+    },
+    "languages": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "notations": {
+      "solfege": "Do Ré Mi",
+      "letters": "C D E"
+    },
+    "sound": {
+      "title": "Son et ressenti",
+      "volume": "Volume",
+      "feedbackSounds": "Sons de retour",
+      "feedbackSoundsHint": "Un court son quand tu réponds.",
+      "haptics": "Vibrations",
+      "hapticsHint": "Une courte vibration quand tu réponds, si ton appareil le permet."
+    },
+    "about": "À propos de ChromaTone"
+  },
+  "about": {
+    "title": "À propos",
+    "back": "Retour aux réglages",
+    "version": "Version {version}",
+    "licenseTitle": "Licence",
+    "license": "ChromaTone est open source, publié sous licence MIT.",
+    "source": "Code source sur GitHub",
+    "attributionTitle": "Sons de piano",
+    "attribution": "Échantillons de piano : Salamander Grand Piano par Alexander Holm, sous licence CC-BY 3.0.",
+    "attributionLink": "Licence CC-BY 3.0"
   }
 }

@@ -1,14 +1,15 @@
 import type { PitchClass } from '../music/pitch';
-import { pickOne, type Rng } from '../random';
+import { pickWeighted, type Rng } from '../random';
 import type { AnswerRecord } from './answer';
-import { pool, type Stage } from './stage';
+import { noteWeights } from './note-stats';
+import type { Stage } from './stage';
 
 const MAX_SAME_TARGET_IN_A_ROW = 3;
 const NO_REPEAT_FROM_POOL_SIZE = 4;
 
 /**
  * Draws the next target from the pool. `history` is oldest first.
- * Single voice only for now; every candidate has the same weight.
+ * Single voice only for now. Candidates are drawn with `noteWeights`.
  */
 export function pickTarget(
   stage: Stage,
@@ -17,10 +18,16 @@ export function pickTarget(
   rng: Rng,
 ): PitchClass[] {
   if (stage.voices !== 1) throw new Error('pickTarget: polyphony is not supported yet');
-  const notes = pool(order, stage);
-  const excluded = excludedSingleTarget(notes.length, history);
-  const candidates = notes.filter((pc) => pc !== excluded);
-  return [pickOne(rng, candidates)];
+  const weights = noteWeights(stage, order, history);
+  const excluded = excludedSingleTarget(weights.size, history);
+  const candidates = [...weights.keys()].filter((pc) => pc !== excluded);
+  return [
+    pickWeighted(
+      rng,
+      candidates,
+      candidates.map((pc) => weights.get(pc) ?? 0),
+    ),
+  ];
 }
 
 function excludedSingleTarget(

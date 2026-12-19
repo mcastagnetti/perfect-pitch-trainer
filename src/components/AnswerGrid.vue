@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { sortChromatic, type PitchClass } from '@/core/music/pitch';
 import { useNoteNames } from '@/composables/useNoteNames';
+import { useSettingsStore } from '@/stores/settings';
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 
 export type NoteMark = 'correct' | 'wrong';
@@ -20,6 +21,7 @@ const emit = defineEmits<{ answer: [pitchClasses: PitchClass[]] }>();
 const SHORTCUT_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='] as const;
 
 const { display, spoken } = useNoteNames();
+const settings = useSettingsStore();
 
 const buttons = computed(() =>
   sortChromatic(props.notes).map((pc) => ({
@@ -58,7 +60,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
       :key="button.pc"
       type="button"
       class="answer-grid__note"
-      :class="button.mark && `answer-grid__note--${button.mark}`"
+      :class="[
+        settings.coloredButtons && 'answer-grid__note--colored',
+        button.mark && `answer-grid__note--${button.mark}`,
+      ]"
+      :style="
+        settings.coloredButtons
+          ? { '--note-bg': `var(--note-${button.pc})`, '--note-fg': `var(--note-${button.pc}-ink)` }
+          : undefined
+      "
       :data-pitch-class="button.pc"
       :aria-label="button.label"
       :aria-keyshortcuts="button.shortcut"
@@ -105,6 +115,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
   cursor: default;
 }
 
+.answer-grid__note--colored {
+  border-color: var(--note-bg);
+  background: var(--note-bg);
+  color: var(--note-fg);
+}
+
 .answer-grid__note--correct {
   border-color: var(--color-success);
   background: var(--color-success);
@@ -134,6 +150,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
   }
 }
 
+.answer-grid__note--colored .answer-grid__shortcut,
 .answer-grid__note--correct .answer-grid__shortcut,
 .answer-grid__note--wrong .answer-grid__shortcut {
   color: inherit;

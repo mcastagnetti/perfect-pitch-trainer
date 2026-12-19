@@ -82,3 +82,23 @@ describe('AnswerGrid, single select', () => {
     expect(fSharp?.classes()).toContain('answer-grid__note--correct');
   });
 });
+
+describe('AnswerGrid, colored buttons setting', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('keeps buttons neutral by default', () => {
+    const wrapper = mountGrid({ notes: [0, 7] });
+    expect(wrapper.findAll('.answer-grid__note--colored')).toHaveLength(0);
+  });
+
+  it('colors each button with its note color when enabled', async () => {
+    const wrapper = mountGrid({ notes: [0, 7] });
+    useSettingsStore().coloredButtons = true;
+    await nextTick();
+    const [c, g] = wrapper.findAll('.answer-grid__note--colored');
+    expect(c?.attributes('style')).toContain('var(--note-0)');
+    expect(g?.attributes('style')).toContain('var(--note-7-ink)');
+  });
+});
