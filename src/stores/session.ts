@@ -9,6 +9,7 @@ import type { Timbre } from '@/core/music/timbre';
 import { useServices } from '@/services';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
+import { useGamificationStore } from './gamification';
 import { useProgressStore } from './progress';
 import { useSettingsStore } from './settings';
 import { reportStorageError } from './storage-errors';
@@ -47,6 +48,7 @@ export const useSessionStore = defineStore('session', () => {
   const { audio, haptics, rng, clock, newId, repositories, storagePersistence } = useServices();
   const settings = useSettingsStore();
   const progress = useProgressStore();
+  const gamification = useGamificationStore();
 
   const phase = ref<SessionPhase>('idle');
   const sessionId = ref<string | null>(null);
@@ -148,6 +150,7 @@ export const useSessionStore = defineStore('session', () => {
       generation += 1;
       question.value = null;
       isPlaying.value = false;
+      if (record) gamification.recordCompletedSession(record.day);
       phase.value = 'finished';
       void completeRecord();
       return;

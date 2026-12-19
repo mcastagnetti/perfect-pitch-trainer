@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import HomeStreak from '@/components/gamification/HomeStreak.vue';
 import MascotBubble from '@/components/MascotBubble.vue';
 import { useMascot } from '@/composables/useMascot';
 import { useAudioStore } from '@/stores/audio';
+import { useGamificationStore } from '@/stores/gamification';
 import { useProgressStore } from '@/stores/progress';
 import { useSessionStore } from '@/stores/session';
 import { onMounted, ref } from 'vue';
@@ -15,8 +17,13 @@ const progress = useProgressStore();
 const session = useSessionStore();
 const starting = ref(false);
 const mascot = useMascot();
+const gamification = useGamificationStore();
 
-onMounted(() => mascot.react('greeting'));
+onMounted(() => {
+  // Home can stay open across midnight: re-evaluate the streak on every visit.
+  gamification.refresh();
+  mascot.react(gamification.notice?.kind ?? 'greeting');
+});
 
 async function start(): Promise<void> {
   if (starting.value) return;
@@ -45,6 +52,7 @@ async function start(): Promise<void> {
       :message="mascot.message.value"
       :size="168"
     />
+    <HomeStreak />
     <div class="home__actions">
       <p v-if="audio.status === 'error'" class="home__error" role="alert">
         {{ t('home.audioError') }}

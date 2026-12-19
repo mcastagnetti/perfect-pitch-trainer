@@ -40,6 +40,22 @@
     "again": "Another session",
     "home": "Home"
   },
+  "streak": {
+    "label": "Streak",
+    "days": "{n} days | {n} day | {n} days",
+    "jokers": "Jokers",
+    "jokersHeld": "{n} jokers held out of {max} | {n} joker held out of {max} | {n} jokers held out of {max}",
+    "jokerSaved": "A joker saved your {streak}-day streak! | {n} jokers saved your {streak}-day streak!",
+    "lost": "Your {streak}-day streak ended. Every session starts a new one.",
+    "increased": "+1 day",
+    "jokerEarned": "You earned a joker!"
+  },
+  "goal": {
+    "label": "Daily goal",
+    "progress": "{done}/{goal}",
+    "aria": "Daily goal: {done} of {goal} sessions",
+    "reached": "Daily goal reached!"
+  },
   "mascot": {
     "greeting": {
       "0": "Hi! Ready to tune your ears?",
