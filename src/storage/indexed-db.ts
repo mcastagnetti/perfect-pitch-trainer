@@ -3,8 +3,8 @@ import type { AnswerRecord } from '@/core/learning/answer';
 import type { Progress } from '@/core/learning/progress';
 import type { SessionRecord } from '@/core/learning/session';
 import type { Settings } from '@/core/settings';
-import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import { SCHEMA_VERSION } from '@/core/backup/backup';
+import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from 'idb';
+import { SCHEMA_VERSION, type BackupData } from '@/core/backup/backup';
 import {
   byAnsweredAt,
   byStartedAt,
@@ -60,10 +60,61 @@ function singleton<S extends SingletonStore>(
       const copy = copyRecord(value);
       await (await db).put(store, copy, store);
     },
-    clear: async () => {
-      await (await db).delete(store, store);
-    },
   };
+}
+
+type ReplaceTransaction = IDBPTransaction<ChromaToneDb, (keyof BackupData)[], 'readwrite'>;
+
+async function replaceSingleton<S extends SingletonStore>(
+  tx: ReplaceTransaction,
+  store: S,
+  value: ChromaToneDb[S]['value'] | null,
+): Promise<void> {
+  if (value === null) await tx.objectStore(store).delete(store);
+  else await tx.objectStore(store).put(value, store);
+}
+
+/**
+ * How `replaceAllData` writes each store, inside one transaction over all of them. The mapped type
+ * makes a new field of `BackupData` a compile error until its line is added here.
+ */
+const REPLACERS: {
+  [K in keyof BackupData]: (tx: ReplaceTransaction, value: BackupData[K]) => Promise<void>;
+} = {
+  settings: (tx, value) => replaceSingleton(tx, 'settings', value),
+  progress: (tx, value) => replaceSingleton(tx, 'progress', value),
+  gamification: (tx, value) => replaceSingleton(tx, 'gamification', value),
+  answers: async (tx, records) => {
+    const store = tx.objectStore('answers');
+    await store.clear();
+    for (const record of records) await store.add(record);
+  },
+  sessions: async (tx, records) => {
+    const store = tx.objectStore('sessions');
+    await store.clear();
+    for (const record of records) await store.put(record);
+  },
+};
+
+const REPLACED_STORES = Object.keys(REPLACERS) as (keyof BackupData)[];
+
+async function replaceAllData(db: Database, data: BackupData): Promise<void> {
+  const tx = db.transaction(REPLACED_STORES, 'readwrite');
+  // A failed request aborts the transaction by itself, rolling back every store; `done` then
+  // rejects, which is reported by the throw below.
+  const done = tx.done.catch(() => {});
+  try {
+    for (const key of REPLACED_STORES) {
+      await (REPLACERS[key] as (tx: ReplaceTransaction, value: unknown) => Promise<void>)(
+        tx,
+        data[key],
+      );
+    }
+  } catch (error) {
+    await done;
+    throw error;
+  }
+  await tx.done;
 }
 
 /**
@@ -89,20 +140,6 @@ export function createIndexedDbRepositories({ name = DB_NAME } = {}): Repositori
         const records = await (await db).getAllFromIndex('answers', 'sessionId', sessionId);
         return records.sort(byAnsweredAt);
       },
-      replaceAll: async (records) => {
-        const copies = records.map(copyRecord);
-        const tx = (await db).transaction('answers', 'readwrite');
-        // A failed add aborts the transaction by itself; `done` then rejects, which is reported by the throw below.
-        const done = tx.done.catch(() => {});
-        try {
-          await tx.store.clear();
-          for (const record of copies) await tx.store.add(record);
-        } catch (error) {
-          await done;
-          throw error;
-        }
-        await tx.done;
-      },
     },
     sessions: {
       save: async (record) => {
@@ -113,13 +150,10 @@ export function createIndexedDbRepositories({ name = DB_NAME } = {}): Repositori
       all: async () => (await (await db).getAll('sessions')).sort(byStartedAt),
       byDay: async (day) =>
         (await (await db).getAllFromIndex('sessions', 'day', day)).sort(byStartedAt),
-      replaceAll: async (records) => {
-        const copies = records.map(copyRecord);
-        const tx = (await db).transaction('sessions', 'readwrite');
-        await tx.store.clear();
-        for (const record of copies) await tx.store.put(record);
-        await tx.done;
-      },
+    },
+    replaceAllData: async (data) => {
+      const copy = copyRecord(data);
+      await replaceAllData(await db, copy);
     },
   };
 }

@@ -113,47 +113,92 @@ describe.each(implementations)('%s repositories', (_, create) => {
     expect(await repos.sessions.all()).toEqual([older, ended, second]);
     expect(await repos.sessions.byDay('2026-01-02')).toEqual([ended, second]);
   });
-  it('clears a single record', async () => {
-    const repos = create();
-    await repos.settings.save(defaultSettings('en'));
-    await repos.progress.save(initialProgress());
-    await repos.gamification.save(initialGamificationState());
-    await repos.settings.clear();
-    await repos.progress.clear();
-    await repos.gamification.clear();
-    expect(await repos.settings.get()).toBeNull();
-    expect(await repos.progress.get()).toBeNull();
-    expect(await repos.gamification.get()).toBeNull();
-  });
+  describe('replaceAllData (import and reset)', () => {
+    async function seedAll(repos: Repositories) {
+      await repos.settings.save({ ...defaultSettings('en'), volume: 0.4 });
+      await repos.progress.save(initialProgress());
+      await repos.gamification.save({ ...initialGamificationState(), streak: 3 });
+      await repos.answers.add(makeAnswer({ id: 'old' }));
+      await repos.sessions.save(makeSession({ id: 'old' }));
+    }
 
-  it('replaces all answers, and can empty them', async () => {
-    const repos = create();
-    await repos.answers.add(makeAnswer({ id: 'old' }));
-    const replacement = [
-      makeAnswer({ id: 'b', answeredAt: '2026-02-01T10:00:00.000Z' }),
-      makeAnswer({ id: 'a', answeredAt: '2026-01-01T10:00:00.000Z' }),
-    ];
-    await repos.answers.replaceAll(replacement);
-    expect((await repos.answers.all()).map((r) => r.id)).toEqual(['a', 'b']);
-    await repos.answers.replaceAll([]);
-    expect(await repos.answers.all()).toEqual([]);
-  });
+    async function readAll(repos: Repositories) {
+      return {
+        settings: await repos.settings.get(),
+        progress: await repos.progress.get(),
+        gamification: await repos.gamification.get(),
+        answers: await repos.answers.all(),
+        sessions: await repos.sessions.all(),
+      };
+    }
 
-  it('replaces all sessions, and can empty them', async () => {
-    const repos = create();
-    await repos.sessions.save(makeSession({ id: 'old' }));
-    await repos.sessions.replaceAll([makeSession({ id: 'new', day: '2026-01-05' })]);
-    expect((await repos.sessions.all()).map((r) => r.id)).toEqual(['new']);
-    expect(await repos.sessions.byDay('2026-01-05')).toHaveLength(1);
-    await repos.sessions.replaceAll([]);
-    expect(await repos.sessions.all()).toEqual([]);
-  });
+    it('replaces every store, and keeps the indexes working', async () => {
+      const repos = create();
+      await seedAll(repos);
+      const progress = { ...initialProgress(), stage: { voices: 1 as const, poolSize: 6 } };
+      await repos.replaceAllData({
+        settings: null,
+        progress,
+        gamification: null,
+        answers: [
+          makeAnswer({ id: 'b', sessionId: 's1', answeredAt: '2026-02-01T10:00:00.000Z' }),
+          makeAnswer({ id: 'a', sessionId: 's1', answeredAt: '2026-01-01T10:00:00.000Z' }),
+        ],
+        sessions: [makeSession({ id: 'new', day: '2026-01-05' })],
+      });
+      expect(await repos.settings.get()).toBeNull();
+      expect(await repos.progress.get()).toEqual(progress);
+      expect(await repos.gamification.get()).toBeNull();
+      expect((await repos.answers.bySession('s1')).map((r) => r.id)).toEqual(['a', 'b']);
+      expect((await repos.sessions.byDay('2026-01-05')).map((r) => r.id)).toEqual(['new']);
+      expect(await repos.sessions.get('old')).toBeNull();
+    });
 
-  it('keeps the old answers when a replacement fails', async () => {
-    const repos = create();
-    await repos.answers.add(makeAnswer({ id: 'keep' }));
-    const duplicates = [makeAnswer({ id: 'x' }), makeAnswer({ id: 'x' })];
-    await expect(repos.answers.replaceAll(duplicates)).rejects.toThrow();
-    expect((await repos.answers.all()).map((r) => r.id)).toEqual(['keep']);
+    it('can empty every store', async () => {
+      const repos = create();
+      await seedAll(repos);
+      const empty = {
+        settings: null,
+        progress: null,
+        gamification: null,
+        answers: [],
+        sessions: [],
+      };
+      await repos.replaceAllData(empty);
+      expect(await readAll(repos)).toEqual(empty);
+    });
+
+    it('stores copies of the data', async () => {
+      const repos = create();
+      const progress = initialProgress();
+      const answers = [makeAnswer({ id: 'a' })];
+      await repos.replaceAllData({
+        settings: null,
+        progress,
+        gamification: null,
+        answers,
+        sessions: [],
+      });
+      progress.stage.poolSize = 9;
+      answers.push(makeAnswer({ id: 'b' }));
+      expect(await repos.progress.get()).toEqual(initialProgress());
+      expect(await repos.answers.all()).toHaveLength(1);
+    });
+
+    it('changes nothing in any store when a write fails midway', async () => {
+      const repos = create();
+      await seedAll(repos);
+      const before = await readAll(repos);
+      // Duplicate answer ids fail after the singletons are written, before the sessions.
+      const replacing = repos.replaceAllData({
+        settings: { ...defaultSettings('fr'), volume: 1 },
+        progress: { ...initialProgress(), stage: { voices: 2, poolSize: 4 } },
+        gamification: { ...initialGamificationState(), streak: 50 },
+        answers: [makeAnswer({ id: 'x' }), makeAnswer({ id: 'x' })],
+        sessions: [makeSession({ id: 'new' })],
+      });
+      await expect(replacing).rejects.toThrow();
+      expect(await readAll(repos)).toEqual(before);
+    });
   });
 });

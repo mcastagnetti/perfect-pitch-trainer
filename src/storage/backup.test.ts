@@ -101,6 +101,22 @@ describe.each(implementations)('%s backup', (_, create) => {
     expect((await exportBackup(target, exportedAt)).data).toEqual(empty.data);
   });
 
+  it('leaves every store as it was when an import fails midway', async () => {
+    const repos = create();
+    const data = await seed(repos);
+    const source = await seed(create());
+    const broken = buildBackup(
+      {
+        ...source,
+        settings: { ...defaultSettings('en'), volume: 1 },
+        answers: [makeAnswer({ id: 'dup' }), makeAnswer({ id: 'dup' })],
+      },
+      exportedAt,
+    );
+    await expect(importBackup(repos, broken)).rejects.toThrow();
+    expect((await exportBackup(repos, exportedAt)).data).toEqual(data);
+  });
+
   it('resets everything', async () => {
     const repos = create();
     await seed(repos);

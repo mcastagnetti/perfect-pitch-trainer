@@ -25,7 +25,8 @@ export const SCHEMA_VERSION = 1;
 
 /**
  * Everything the app stores. A singleton that was never saved is `null`.
- * A new store is added here, in `DATA_CHECKS` below and in `storage/backup.ts`.
+ * A new store is added here, in `DATA_CHECKS` below, in `storage/backup.ts` and in `REPLACERS`
+ * (`storage/indexed-db.ts`).
  */
 export interface BackupData {
   settings: Settings | null;
