@@ -159,7 +159,13 @@
       "haptics": "Haptics",
       "hapticsHint": "A short vibration when you answer, where your device supports it."
     },
-    "about": "About ChromaTone"
+    "about": "About ChromaTone",
+    "startingPair": {
+      "title": "Starting pair",
+      "label": "Starting pair: {first} and {second}",
+      "hint": "The two notes you learn first. Tap a note to swap it in.",
+      "locked": "Locked once you add a third note, so your progress stays consistent."
+    }
   },
   "about": {
     "title": "About",
@@ -171,5 +177,40 @@
     "attributionTitle": "Piano sounds",
     "attribution": "Piano samples: Salamander Grand Piano by Alexander Holm, licensed under CC-BY 3.0.",
     "attributionLink": "CC-BY 3.0 license"
+  },
+  "onboarding": {
+    "step": "Step {current} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "welcome": {
+      "title": "Welcome to ChromaTone",
+      "bubble": "Hi! I'm your tuning fork, and I'll train your ears with you.",
+      "body": "Absolute pitch means naming a note the moment you hear it, with no reference. With a few minutes a day, it can be learned.",
+      "language": "Language"
+    },
+    "how": {
+      "title": "How it works",
+      "startTitle": "Start with 2 notes",
+      "startBody": "Learn to tell just two notes apart first.",
+      "growTitle": "Add one at 90 %",
+      "growBody": "When you hit 90 % accuracy, a new note joins in.",
+      "minutes": "2 min",
+      "dailyTitle": "A little every day",
+      "dailyBody": "Short sessions beat long ones. You never lose your level."
+    },
+    "setup": {
+      "title": "Let's get set up",
+      "volumeTitle": "Volume check",
+      "volumeHint": "Unmute your device, then play a note.",
+      "play": "Play a note",
+      "heard": "I can hear it",
+      "heardDone": "Great, I can hear it!",
+      "notation": "Note names",
+      "pairTitle": "Starting pair (optional)",
+      "pairHint": "You begin with {first} and {second}. Change it in Settings until you add a third note.",
+      "choosePair": "Choose my own pair",
+      "useDefault": "Keep the default pair",
+      "start": "Start my first session"
+    }
   }
 }

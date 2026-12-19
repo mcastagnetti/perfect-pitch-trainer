@@ -159,7 +159,13 @@
       "haptics": "Vibrations",
       "hapticsHint": "Une courte vibration quand tu réponds, si ton appareil le permet."
     },
-    "about": "À propos de ChromaTone"
+    "about": "À propos de ChromaTone",
+    "startingPair": {
+      "title": "Paire de départ",
+      "label": "Paire de départ : {first} et {second}",
+      "hint": "Les deux premières notes que tu apprends. Touche une note pour l'échanger.",
+      "locked": "Verrouillée dès que tu ajoutes une troisième note, pour garder ta progression cohérente."
+    }
   },
   "about": {
     "title": "À propos",
@@ -171,5 +177,40 @@
     "attributionTitle": "Sons de piano",
     "attribution": "Échantillons de piano : Salamander Grand Piano par Alexander Holm, sous licence CC-BY 3.0.",
     "attributionLink": "Licence CC-BY 3.0"
+  },
+  "onboarding": {
+    "step": "Étape {current} sur {total}",
+    "next": "Suivant",
+    "back": "Retour",
+    "welcome": {
+      "title": "Bienvenue dans ChromaTone",
+      "bubble": "Salut ! Je suis ton diapason, et je vais entraîner ton oreille avec toi.",
+      "body": "L'oreille absolue, c'est nommer une note dès qu'on l'entend, sans référence. Avec quelques minutes par jour, ça s'apprend.",
+      "language": "Langue"
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "startTitle": "On commence à 2 notes",
+      "startBody": "Tu apprends d'abord à distinguer seulement deux notes.",
+      "growTitle": "Une de plus à 90 %",
+      "growBody": "Dès 90 % de réussite, une nouvelle note rejoint le groupe.",
+      "minutes": "2 min",
+      "dailyTitle": "Un peu chaque jour",
+      "dailyBody": "Les séances courtes valent mieux que les longues. Tu ne perds jamais ton niveau."
+    },
+    "setup": {
+      "title": "Réglons tout ça",
+      "volumeTitle": "Test du volume",
+      "volumeHint": "Active le son de ton appareil, puis joue une note.",
+      "play": "Jouer une note",
+      "heard": "Je l'entends",
+      "heardDone": "Super, je l'entends !",
+      "notation": "Noms des notes",
+      "pairTitle": "Paire de départ (facultatif)",
+      "pairHint": "Tu commences avec {first} et {second}. Tu pourras la changer dans les réglages tant que tu n'as pas ajouté de troisième note.",
+      "choosePair": "Choisir ma propre paire",
+      "useDefault": "Garder la paire par défaut",
+      "start": "Commencer ma première séance"
+    }
   }
 }
