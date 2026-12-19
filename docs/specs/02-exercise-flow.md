@@ -44,7 +44,7 @@ Wrong (single voice):
 Wrong (polyphony):
 
 - Each button is marked: correct (selected and in the target), wrong (selected, not in the target), missed (in the target, not selected).
-- The app plays the target chord again, then each target note alone, labeled.
+- The app plays the target chord again, then each target note alone, from the lowest, as voiced in the chord, labeled.
 - Anchors of missed notes are shown.
 - "Continue" button.
 

@@ -90,7 +90,14 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
     play(notes: readonly MidiNote[], timbre: Timbre, durationMs = TARGET_DURATION_MS) {
       const { tone, piano } = requireLoaded();
       if (timbre !== 'piano') throw new Error(`Timbre ${timbre} is not supported yet`);
-      piano.triggerAttackRelease(notes.map(midiToScientific), durationMs / 1000, tone.now());
+      // Linear gain per note: a chord never sounds louder than a single note (spec 03).
+      const velocity = 1 / Math.max(notes.length, 1);
+      piano.triggerAttackRelease(
+        notes.map(midiToScientific),
+        durationMs / 1000,
+        tone.now(),
+        velocity,
+      );
       return new Promise((resolve) => setTimeout(resolve, durationMs));
     },
 

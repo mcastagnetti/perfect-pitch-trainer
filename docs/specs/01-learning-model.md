@@ -83,12 +83,12 @@ Single voice:
 Polyphony (2 or 3 voices):
 
 - Draw `voices` distinct pitch classes without replacement using the weights.
-- Reject and redraw (up to 10 times) if the chord is identical to the previous one.
+- Reject and redraw (up to 10 times) if the chord is identical to the previous one. After 10 redraws the last draw is kept.
 
 ## Octaves
 
 - Single voice: each target is played in a random octave so that the MIDI note is within C3..B5 (MIDI 48..83).
-- Polyphony: notes are voiced as a close chord. Pick a random root octave, then place each note in the lowest octave at or above the previous note, keeping the whole chord within C3..B5 (shift down an octave if needed). This sounds like a real chord, never a cluster spanning several octaves.
+- Polyphony: notes are voiced as a close chord. Pick a random inversion (which chord note is at the bottom, uniformly) and a random root octave for that bottom note, then place each next note, in chromatic order wrapping around, in the lowest octave above the previous note, keeping the whole chord within C3..B5 (shift down an octave if needed). This sounds like a real chord, never a cluster spanning several octaves, and the bottom note gives no hint about which pitch classes were drawn.
 
 ## Mastered notes
 

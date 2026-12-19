@@ -116,12 +116,27 @@ describe('ToneEngine', () => {
     await engine.ready;
     let done = false;
     const playing = engine.play([60, 63], 'piano', 1200).then(() => (done = true));
-    expect(tone.samplers[0]?.triggerAttackRelease).toHaveBeenCalledWith(['C4', 'D#4'], 1.2, 10);
+    expect(tone.samplers[0]?.triggerAttackRelease).toHaveBeenCalledWith(
+      ['C4', 'D#4'],
+      1.2,
+      10,
+      expect.any(Number),
+    );
     await vi.advanceTimersByTimeAsync(1199);
     expect(done).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     await playing;
     expect(done).toBe(true);
+  });
+
+  it('divides each note gain so a chord is not louder than a single note', async () => {
+    const engine = createToneEngine({ sampleBaseUrl: '/' });
+    await engine.ready;
+    void engine.play([60], 'piano');
+    void engine.play([60, 64], 'piano');
+    void engine.play([60, 64, 67], 'piano');
+    const velocities = tone.samplers[0]!.triggerAttackRelease.mock.calls.map((call) => call[3]);
+    expect(velocities).toEqual([1, 1 / 2, 1 / 3]);
   });
 
   it('plays cues on unpitched noise', async () => {
