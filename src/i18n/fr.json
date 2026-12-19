@@ -27,7 +27,11 @@
     "replayTarget": "La note",
     "replayAnswer": "Ta réponse",
     "continue": "Continuer",
-    "answers": "Notes"
+    "answers": "Notes",
+    "quitTitle": "Quitter la session ?",
+    "quitMessage": "Tes réponses sont gardées, mais cette session ne comptera pas dans ton objectif du jour.",
+    "quitConfirm": "Quitter",
+    "quitCancel": "Continuer la session"
   },
   "summary": {
     "title": "Session terminée",

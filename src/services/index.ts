@@ -1,5 +1,7 @@
 import type { AudioEngine } from '@/audio/engine';
 import type { Clock, Rng } from '@/core/random';
+import type { StoragePersistence } from '@/storage/persistence';
+import type { Repositories } from '@/storage/repositories';
 import { inject, type InjectionKey } from 'vue';
 import type { Haptics } from './haptics';
 
@@ -10,6 +12,8 @@ export interface AppServices {
   rng: Rng;
   clock: Clock;
   newId: () => string;
+  repositories: Repositories;
+  storagePersistence: StoragePersistence;
 }
 
 export const SERVICES_KEY: InjectionKey<AppServices> = Symbol('services');

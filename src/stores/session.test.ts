@@ -1,6 +1,6 @@
 import { pitchClassOf, type PitchClass } from '@/core/music/pitch';
 import { createTestPinia } from '@/testing/pinia';
-import { createTestServices } from '@/testing/services';
+import { createTestServices, type TestServices } from '@/testing/services';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { useProgressStore } from './progress';
@@ -138,5 +138,90 @@ describe('session store', () => {
     session.quit();
     expect(session.phase).toBe('idle');
     expect(services.audio.calls.at(-1)).toEqual({ type: 'stopAll' });
+  });
+
+  describe('persistence', () => {
+    async function completeSession(
+      session: ReturnType<typeof useSessionStore>,
+      services: TestServices,
+    ) {
+      while (session.phase !== 'finished') {
+        session.answer([heardPitchClass(services)]);
+        session.continue();
+        await flushPromises();
+      }
+    }
+
+    it('saves a session record when it starts and after each answer', async () => {
+      vi.setSystemTime(new Date(2026, 2, 14, 9, 30));
+      const { services, session } = setup(3);
+      session.start();
+      await flushPromises();
+      const id = session.sessionId!;
+      expect(await services.repositories.sessions.get(id)).toEqual({
+        id,
+        startedAt: new Date(2026, 2, 14, 9, 30).toISOString(),
+        endedAt: null,
+        plannedLength: 3,
+        answeredCount: 0,
+        correctCount: 0,
+        completed: false,
+        day: '2026-03-14',
+      });
+
+      session.answer([otherPoolNote(heardPitchClass(services))]);
+      await flushPromises();
+      expect(await services.repositories.sessions.get(id)).toMatchObject({
+        answeredCount: 1,
+        correctCount: 0,
+      });
+      expect(await services.repositories.answers.bySession(id)).toHaveLength(1);
+    });
+
+    it('marks a finished session completed and asks for persistent storage after the first one only', async () => {
+      const { services, session } = setup(2);
+      session.start();
+      const id = session.sessionId!;
+      await completeSession(session, services);
+      expect(await services.repositories.sessions.get(id)).toMatchObject({
+        answeredCount: 2,
+        correctCount: 2,
+        completed: true,
+        endedAt: expect.any(String),
+      });
+      expect(services.storagePersistence.requests).toBe(1);
+
+      session.start();
+      await completeSession(session, services);
+      expect(services.storagePersistence.requests).toBe(1);
+    });
+
+    it('quitting mid-session keeps the answers and marks the session incomplete', async () => {
+      const { services, session, progress } = setup(5);
+      session.start();
+      const id = session.sessionId!;
+      session.answer([heardPitchClass(services)]);
+      session.quit();
+      await flushPromises();
+
+      expect(progress.history).toHaveLength(1);
+      expect(await services.repositories.answers.all()).toHaveLength(1);
+      expect(await services.repositories.sessions.get(id)).toMatchObject({
+        answeredCount: 1,
+        completed: false,
+        endedAt: expect.any(String),
+      });
+      expect(services.storagePersistence.requests).toBe(0);
+    });
+
+    it('leaving the summary keeps the session completed', async () => {
+      const { services, session } = setup(1);
+      session.start();
+      const id = session.sessionId!;
+      await completeSession(session, services);
+      session.quit();
+      await flushPromises();
+      expect(await services.repositories.sessions.get(id)).toMatchObject({ completed: true });
+    });
   });
 });

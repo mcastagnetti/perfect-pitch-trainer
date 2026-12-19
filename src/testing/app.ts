@@ -1,6 +1,7 @@
 import { createAppI18n, type AppLocale } from '@/i18n';
 import { createAppRouter } from '@/router';
 import { SERVICES_KEY } from '@/services';
+import { loadPersistedStores } from '@/stores/load';
 import { mount, type ComponentMountingOptions } from '@vue/test-utils';
 import type { Component } from 'vue';
 import { createMemoryHistory } from 'vue-router';
@@ -14,13 +15,17 @@ export interface MountWithAppOptions {
   route?: string;
 }
 
-/** Mounts with real i18n, router (memory history), Pinia and the given fake services. */
+/**
+ * Mounts with real i18n, router (memory history), Pinia and the given fake services, after loading the
+ * stores from `services.repositories` as `main.ts` does.
+ */
 export async function mountWithApp<C extends Component>(
   component: C,
   { services = createTestServices(), locale = 'en', route = '/' }: MountWithAppOptions = {},
   mountOptions: ComponentMountingOptions<C> = {},
 ) {
   const { pinia } = createTestPinia(services);
+  await loadPersistedStores(pinia);
   const router = createAppRouter(createMemoryHistory());
   await router.push(route);
   await router.isReady();

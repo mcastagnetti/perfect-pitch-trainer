@@ -1,3 +1,5 @@
+import { initialProgress } from '@/core/learning/progress';
+import { createInMemoryRepositories } from '@/storage/in-memory';
 import { mountWithApp } from '@/testing/app';
 import { createTestServices } from '@/testing/services';
 import { flushPromises } from '@vue/test-utils';
@@ -20,6 +22,16 @@ describe('HomeView', () => {
     expect(wrapper.get('h1').text()).toBe(messages.home.title);
     expect(wrapper.text()).toContain(messages.home.tagline);
     expect(wrapper.get('button').text()).toBe(messages.home.start);
+  });
+
+  it('shows the saved stage', async () => {
+    const repositories = createInMemoryRepositories({
+      progress: { ...initialProgress(), stage: { voices: 1, poolSize: 5 } },
+    });
+    const { wrapper } = await mountWithApp(HomeView, {
+      services: createTestServices({ repositories }),
+    });
+    expect(wrapper.text()).toContain('5 notes');
   });
 
   it('shows a loading Start button until the samples are ready', async () => {

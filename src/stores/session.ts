@@ -1,5 +1,7 @@
 import type { FeedbackCue } from '@/audio/engine';
+import { localDay } from '@/core/gamification/days';
 import { isCorrectAnswer, scoreAnswers, type AnswerRecord } from '@/core/learning/answer';
+import type { SessionRecord } from '@/core/learning/session';
 import { pickTarget } from '@/core/learning/target';
 import { voiceTarget } from '@/core/learning/voicing';
 import { midiNote, octaveOf, type MidiNote, type PitchClass } from '@/core/music/pitch';
@@ -9,6 +11,7 @@ import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { useProgressStore } from './progress';
 import { useSettingsStore } from './settings';
+import { reportStorageError } from './storage-errors';
 
 /** Delay before moving on after a correct answer (spec 02). */
 export const AUTO_ADVANCE_MS = 600;
@@ -41,7 +44,7 @@ export interface Feedback {
 }
 
 export const useSessionStore = defineStore('session', () => {
-  const { audio, haptics, rng, clock, newId } = useServices();
+  const { audio, haptics, rng, clock, newId, repositories, storagePersistence } = useServices();
   const settings = useSettingsStore();
   const progress = useProgressStore();
 
@@ -58,6 +61,8 @@ export const useSessionStore = defineStore('session', () => {
   // Bumped on every question change so stale async continuations do nothing.
   let generation = 0;
   let advanceTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The current session's saved record; plain data, saved after every change. */
+  let record: SessionRecord | null = null;
 
   const progressLabel = computed(() => ({
     current: question.value ? question.value.index + 1 : answers.value.length,
@@ -69,6 +74,18 @@ export const useSessionStore = defineStore('session', () => {
     reset();
     sessionId.value = newId();
     plannedLength.value = settings.sessionLength;
+    const now = new Date(clock());
+    record = {
+      id: sessionId.value,
+      startedAt: now.toISOString(),
+      endedAt: null,
+      plannedLength: plannedLength.value,
+      answeredCount: 0,
+      correctCount: 0,
+      completed: false,
+      day: localDay(now),
+    };
+    void saveRecord();
     askQuestion(0);
   }
 
@@ -87,7 +104,7 @@ export const useSessionStore = defineStore('session', () => {
     if (phase.value !== 'question' || !current || !sessionId.value) return;
     const now = clock();
     const correct = isCorrectAnswer(current.target, pitchClasses);
-    const record: AnswerRecord = {
+    const answerRecord: AnswerRecord = {
       id: newId(),
       sessionId: sessionId.value,
       answeredAt: new Date(now).toISOString(),
@@ -99,16 +116,22 @@ export const useSessionStore = defineStore('session', () => {
       correct,
       reactionMs: now - current.startedAt,
     };
-    answers.value = [...answers.value, record];
-    progress.recordAnswer(record);
+    answers.value = [...answers.value, answerRecord];
+    progress.recordAnswer(answerRecord);
+    updateRecord({ answeredCount: score.value.answered, correctCount: score.value.correct });
 
     audio.stopAll();
-    feedback.value = { correct, target: current.target, answer: record.answer, replaying: null };
+    feedback.value = {
+      correct,
+      target: current.target,
+      answer: answerRecord.answer,
+      replaying: null,
+    };
     phase.value = 'feedback';
     giveCue(correct ? 'correct' : 'wrong');
 
     if (correct) advanceTimer = setTimeout(advance, AUTO_ADVANCE_MS);
-    else void replayDifference(current, record.answer, generation);
+    else void replayDifference(current, answerRecord.answer, generation);
   }
 
   /** Continue button or Enter. Also skips the correct-answer delay. */
@@ -126,13 +149,20 @@ export const useSessionStore = defineStore('session', () => {
       question.value = null;
       isPlaying.value = false;
       phase.value = 'finished';
+      void completeRecord();
       return;
     }
     askQuestion(next);
   }
 
-  /** Leaves the session. Answers already given stay in the history. */
+  /**
+   * Leaves the session (the view asks for confirmation first). Answers already given stay in the
+   * history; an unfinished session is saved as incomplete.
+   */
   function quit(): void {
+    if (phase.value === 'question' || phase.value === 'feedback') {
+      updateRecord({ endedAt: new Date(clock()).toISOString() });
+    }
     reset();
     audio.stopAll();
   }
@@ -146,6 +176,36 @@ export const useSessionStore = defineStore('session', () => {
     feedback.value = null;
     answers.value = [];
     isPlaying.value = false;
+    record = null;
+  }
+
+  function updateRecord(changes: Partial<SessionRecord>): void {
+    if (!record) return;
+    record = { ...record, ...changes };
+    void saveRecord();
+  }
+
+  function saveRecord(): Promise<boolean> {
+    if (!record) return Promise.resolve(false);
+    return repositories.sessions.save(record).then(
+      () => true,
+      (error) => {
+        reportStorageError(error);
+        return false;
+      },
+    );
+  }
+
+  async function completeRecord(): Promise<void> {
+    if (!record) return;
+    record = { ...record, endedAt: new Date(clock()).toISOString(), completed: true };
+    if (!(await saveRecord())) return;
+    try {
+      const sessions = await repositories.sessions.all();
+      if (sessions.filter((s) => s.completed).length === 1) await storagePersistence.persist();
+    } catch (error) {
+      reportStorageError(error);
+    }
   }
 
   function clearAdvanceTimer(): void {

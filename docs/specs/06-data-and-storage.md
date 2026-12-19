@@ -87,6 +87,8 @@ interface GamificationState {
 Notes:
 
 - `AnswerRecord` is append-only and is the source of truth for all statistics. Derived values (accuracy, fragile notes, mastered notes) are computed by the core, not stored, except what is needed for speed later.
+- A `SessionRecord` is written when the session starts and updated after each answer. A session that does not reach its end (quit, or the page closed) stays `completed: false`; its answers are kept.
+- If storage fails (private browsing, quota), the app keeps working in memory and logs the error.
 - Expected volume: about 60 to 200 answers per day, a few tens of thousands per year. IndexedDB handles that easily; queries use an index on `answeredAt` and on `stage`.
 
 ## IndexedDB schema

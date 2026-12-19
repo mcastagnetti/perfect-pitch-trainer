@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AnswerGrid, { type NoteMark } from '@/components/AnswerGrid.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import NoteChip from '@/components/NoteChip.vue';
 import SessionSummary from '@/components/SessionSummary.vue';
 import type { PitchClass } from '@/core/music/pitch';
@@ -16,6 +17,7 @@ const session = useSessionStore();
 const progress = useProgressStore();
 const audio = useAudioStore();
 const continueButton = ref<HTMLButtonElement | null>(null);
+const confirmingQuit = ref(false);
 
 const feedback = computed(() => session.feedback);
 const wrongFeedback = computed(() =>
@@ -42,12 +44,13 @@ watch(wrongFeedback, async (value) => {
 });
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Enter' || session.phase !== 'feedback') return;
+  if (event.key !== 'Enter' || session.phase !== 'feedback' || confirmingQuit.value) return;
   event.preventDefault();
   session.continue();
 }
 
 function leave(): void {
+  confirmingQuit.value = false;
   session.quit();
   void router.push({ name: 'home' });
 }
@@ -80,7 +83,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
           type="button"
           class="session__close"
           :aria-label="t('session.close')"
-          @click="leave"
+          @click="confirmingQuit = true"
         >
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
             <path
@@ -147,7 +150,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
       <footer class="session__answers">
         <AnswerGrid
           :notes="progress.pool"
-          :disabled="session.phase !== 'question'"
+          :disabled="session.phase !== 'question' || confirmingQuit"
           :marks="marks"
           :aria-label="t('session.answers')"
           @answer="session.answer"
@@ -164,6 +167,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
           {{ t('session.continue') }}
         </button>
       </footer>
+
+      <ConfirmDialog
+        v-if="confirmingQuit"
+        :title="t('session.quitTitle')"
+        :message="t('session.quitMessage')"
+        :confirm-label="t('session.quitConfirm')"
+        :cancel-label="t('session.quitCancel')"
+        @confirm="leave"
+        @cancel="confirmingQuit = false"
+      />
     </template>
   </main>
 </template>

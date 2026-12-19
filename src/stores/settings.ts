@@ -1,40 +1,28 @@
-import {
-  defaultNotation,
-  type BlackKeys,
-  type Notation,
-  type NotationSettings,
-} from '@/core/music/notation';
-import { detectLocale, type AppLocale } from '@/i18n';
+import type { NotationSettings } from '@/core/music/notation';
+import { defaultSettings, type Settings } from '@/core/settings';
+import { detectLocale } from '@/i18n';
+import { useServices } from '@/services';
 import { defineStore } from 'pinia';
-import { computed, ref } from 'vue';
+import { computed, reactive, toRefs, watch } from 'vue';
+import { reportStorageError } from './storage-errors';
 
-export const DEFAULT_SESSION_LENGTH = 20;
-
-/** In memory for now: #3 persists it, #6 edits it. Field names follow `Settings` in spec 06. */
+/** The `Settings` record of spec 06, one ref per field. Saved on every change; #6 edits it. */
 export const useSettingsStore = defineStore('settings', () => {
-  const locale = ref<AppLocale>(detectLocale(globalThis.navigator?.language));
-  const notation = ref<Notation>(defaultNotation(locale.value));
-  const blackKeys = ref<BlackKeys>('sharps');
-  const sessionLength = ref(DEFAULT_SESSION_LENGTH);
-  const feedbackSounds = ref(true);
-  const haptics = ref(true);
-  const volume = ref(0.8);
-  const coloredButtons = ref(false);
+  const { repositories } = useServices();
+  const state = reactive<Settings>(defaultSettings(detectLocale(globalThis.navigator?.language)));
 
   const notationSettings = computed<NotationSettings>(() => ({
-    notation: notation.value,
-    blackKeys: blackKeys.value,
+    notation: state.notation,
+    blackKeys: state.blackKeys,
   }));
 
-  return {
-    locale,
-    notation,
-    blackKeys,
-    sessionLength,
-    feedbackSounds,
-    haptics,
-    volume,
-    coloredButtons,
-    notationSettings,
-  };
+  watch(state, () => repositories.settings.save(state).catch(reportStorageError), { deep: true });
+
+  async function load(): Promise<void> {
+    const saved = await repositories.settings.get();
+    // Defaults first, so fields added after the record was saved get a value.
+    if (saved) Object.assign(state, defaultSettings(saved.locale), saved);
+  }
+
+  return { ...toRefs(state), notationSettings, load };
 });

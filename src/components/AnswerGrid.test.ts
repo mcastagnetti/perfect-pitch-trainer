@@ -1,17 +1,21 @@
 import { useSettingsStore } from '@/stores/settings';
 import { createTestPinia } from '@/testing/pinia';
 import { createAppI18n } from '@/i18n';
+import { SERVICES_KEY } from '@/services';
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
 import AnswerGrid from './AnswerGrid.vue';
 
 function mountGrid(props: InstanceType<typeof AnswerGrid>['$props'], locale: 'en' | 'fr' = 'en') {
-  const { pinia } = createTestPinia();
+  const { pinia, services } = createTestPinia();
   return mount(AnswerGrid, {
     props,
     attachTo: document.body,
-    global: { plugins: [pinia, createAppI18n(locale)] },
+    global: {
+      plugins: [pinia, createAppI18n(locale)],
+      provide: { [SERVICES_KEY as symbol]: services },
+    },
   });
 }
 

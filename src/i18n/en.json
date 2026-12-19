@@ -27,7 +27,11 @@
     "replayTarget": "The note",
     "replayAnswer": "Your answer",
     "continue": "Continue",
-    "answers": "Notes"
+    "answers": "Notes",
+    "quitTitle": "Leave this session?",
+    "quitMessage": "Your answers so far are kept, but this session will not count toward your daily goal.",
+    "quitConfirm": "Leave",
+    "quitCancel": "Keep going"
   },
   "summary": {
     "title": "Session complete",

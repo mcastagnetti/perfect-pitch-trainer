@@ -1,27 +1,36 @@
 import type { AnswerRecord } from '@/core/learning/answer';
-import {
-  DEFAULT_NOTE_ORDER,
-  INITIAL_STAGE,
-  pool as poolOf,
-  type Stage,
-} from '@/core/learning/stage';
-import type { PitchClass } from '@/core/music/pitch';
+import { initialProgress, type Progress } from '@/core/learning/progress';
+import { pool as poolOf } from '@/core/learning/stage';
+import { useServices } from '@/services';
 import { defineStore } from 'pinia';
-import { computed, ref, shallowRef } from 'vue';
+import { computed, reactive, shallowRef, toRefs, watch } from 'vue';
+import { reportStorageError } from './storage-errors';
 
-/** The user's level and answer history. In memory for now: #3 loads and saves it through repositories. */
+/** The user's level (the `Progress` record, saved on change) and answer history (the `answers` store). */
 export const useProgressStore = defineStore('progress', () => {
-  const noteOrder = ref<PitchClass[]>([...DEFAULT_NOTE_ORDER]);
-  const stage = ref<Stage>({ ...INITIAL_STAGE });
+  const { repositories } = useServices();
+  const state = reactive<Progress>(initialProgress());
   /** Oldest first. Replaced, never mutated in place. */
   const history = shallowRef<readonly AnswerRecord[]>([]);
 
   /** Note order, newest note last. */
-  const pool = computed(() => poolOf(noteOrder.value, stage.value));
+  const pool = computed(() => poolOf(state.noteOrder, state.stage));
+
+  watch(state, () => repositories.progress.save(state).catch(reportStorageError), { deep: true });
+
+  async function load(): Promise<void> {
+    const [saved, answers] = await Promise.all([
+      repositories.progress.get(),
+      repositories.answers.all(),
+    ]);
+    if (saved) Object.assign(state, saved);
+    history.value = answers;
+  }
 
   function recordAnswer(record: AnswerRecord): void {
     history.value = [...history.value, record];
+    repositories.answers.add(record).catch(reportStorageError);
   }
 
-  return { noteOrder, stage, history, pool, recordAnswer };
+  return { ...toRefs(state), history, pool, load, recordAnswer };
 });

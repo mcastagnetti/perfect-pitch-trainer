@@ -5,6 +5,7 @@ import { createAppI18n } from './i18n';
 import { createAppRouter } from './router';
 import { SERVICES_KEY } from './services';
 import { createBrowserServices } from './services/browser';
+import { loadPersistedStores } from './stores/load';
 import { useSettingsStore } from './stores/settings';
 import './styles/tokens.css';
 import './styles/global.css';
@@ -14,7 +15,12 @@ const pinia = createPinia();
 app.provide(SERVICES_KEY, createBrowserServices());
 app.use(pinia);
 
-const i18n = createAppI18n(useSettingsStore(pinia).locale);
-document.documentElement.lang = i18n.global.locale.value;
+async function bootstrap(): Promise<void> {
+  // Saved settings decide the language, so load before creating i18n.
+  await loadPersistedStores(pinia);
+  const i18n = createAppI18n(useSettingsStore(pinia).locale);
+  document.documentElement.lang = i18n.global.locale.value;
+  app.use(createAppRouter()).use(i18n).mount('#app');
+}
 
-app.use(createAppRouter()).use(i18n).mount('#app');
+void bootstrap();

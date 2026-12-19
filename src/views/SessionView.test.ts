@@ -97,11 +97,51 @@ describe('session flow with the fake audio engine', () => {
     expect(services.audio.plays.at(-1)).toBeDefined();
   });
 
-  it('Home leaves the summary', async () => {
+  it('Home leaves the summary without asking', async () => {
     const { wrapper, router } = await finishTwoQuestionSession();
     await wrapper.get('.summary__button:not(.summary__button--primary)').trigger('click');
     await flushPromises();
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false);
     expect(router.currentRoute.value.name).toBe('home');
+  });
+
+  it('closing asks for confirmation, and Keep going resumes the session', async () => {
+    const { wrapper, services, router } = await startSession(20);
+    await wrapper.get('[aria-label="Leave the session"]').trigger('click');
+    const dialog = wrapper.get('[role="alertdialog"]');
+    expect(dialog.text()).toContain('Leave this session?');
+    expect(document.activeElement?.textContent?.trim()).toBe('Keep going');
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '1' }));
+    await flushPromises();
+    expect(services.audio.cues).toEqual([]);
+
+    await wrapper.get('[data-test="confirm-cancel"]').trigger('click');
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false);
+    expect(router.currentRoute.value.name).toBe('session');
+    await noteButton(wrapper, heard(services)).trigger('click');
+    expect(wrapper.text()).toContain('Correct!');
+  });
+
+  it('Escape closes the confirmation', async () => {
+    const { wrapper } = await startSession(20);
+    await wrapper.get('[aria-label="Leave the session"]').trigger('click');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await flushPromises();
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false);
+  });
+
+  it('confirming leaves for Home, keeps the answers and saves the session as incomplete', async () => {
+    const { wrapper, services, router } = await startSession(20);
+    await noteButton(wrapper, heard(services)).trigger('click');
+    await wrapper.get('[aria-label="Leave the session"]').trigger('click');
+    await wrapper.get('[data-test="confirm-accept"]').trigger('click');
+    await flushPromises();
+
+    expect(router.currentRoute.value.name).toBe('home');
+    expect(await services.repositories.answers.all()).toHaveLength(1);
+    const [record] = await services.repositories.sessions.all();
+    expect(record).toMatchObject({ answeredCount: 1, completed: false });
   });
 });
 
