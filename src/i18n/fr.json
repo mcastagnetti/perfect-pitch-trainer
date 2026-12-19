@@ -191,6 +191,10 @@
       "haptics": "Vibrations",
       "hapticsHint": "Une courte vibration quand tu réponds, si ton appareil le permet."
     },
+    "anchors": {
+      "title": "Ancres",
+      "placeholder": "Début d'une chanson que tu connais"
+    },
     "about": "À propos de ChromaTone"
   },
   "about": {

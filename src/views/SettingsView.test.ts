@@ -101,6 +101,26 @@ describe('SettingsView', () => {
     expect(await repositories.settings.get()).toMatchObject({ sessionLength: 25, haptics: false });
   });
 
+  it('edits one anchor per pitch class and drops it when cleared', async () => {
+    const { wrapper, settings } = await mountSettings('en');
+    expect(wrapper.findAll('[data-test="anchor"]')).toHaveLength(12);
+    const field = wrapper.get('[data-test="anchor"][data-pitch-class="9"] input');
+    expect(field.attributes('placeholder')).toBe(en.settings.anchors.placeholder);
+    await field.setValue('The A of the tuning fork');
+    expect(settings.anchors[9]).toBe('The A of the tuning fork');
+    await field.setValue('   ');
+    expect(settings.anchors).toEqual({});
+  });
+
+  it('shows saved anchors in their field', async () => {
+    const { wrapper } = await mountSettings('en', {
+      ...defaultSettings('en'),
+      anchors: { 0: 'Frère Jacques' },
+    });
+    const field = wrapper.get('[data-test="anchor"][data-pitch-class="0"] input');
+    expect((field.element as HTMLInputElement).value).toBe('Frère Jacques');
+  });
+
   it('links to the About screen', async () => {
     const { wrapper, router } = await mountSettings();
     await wrapper.get('[data-test="about-link"]').trigger('click');

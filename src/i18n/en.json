@@ -191,6 +191,10 @@
       "haptics": "Haptics",
       "hapticsHint": "A short vibration when you answer, where your device supports it."
     },
+    "anchors": {
+      "title": "Anchors",
+      "placeholder": "First note of a song you know"
+    },
     "about": "About ChromaTone"
   },
   "about": {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AnswerGrid, { type NoteMark } from '@/components/AnswerGrid.vue';
+import AnchorHint from '@/components/AnchorHint.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import LevelUpDialog from '@/components/LevelUpDialog.vue';
 import MascotBubble from '@/components/MascotBubble.vue';
@@ -138,6 +139,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         <template v-if="wrongFeedback">
           <p class="session__verdict">{{ t('session.wrong') }}</p>
           <NoteChip :pitch-class="wrongFeedback.target[0]!" size="lg" />
+          <AnchorHint :pitch-class="wrongFeedback.target[0]!" />
           <div class="session__replay">
             <div
               class="session__replay-item"
