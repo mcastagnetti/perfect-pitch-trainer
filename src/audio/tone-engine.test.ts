@@ -142,7 +142,7 @@ describe('ToneEngine', () => {
       const triangle = tone.polySynths.find(
         (s) => (s.options.oscillator as { type: string }).type === 'triangle',
       )!;
-      expect(triangle.triggerAttackRelease).toHaveBeenCalledWith(['C4'], 1.2, 10);
+      expect(triangle.triggerAttackRelease).toHaveBeenCalledWith(['C4'], 1.2, 10, 1);
       expect(tone.samplers[0]?.triggerAttackRelease).not.toHaveBeenCalled();
     });
 
