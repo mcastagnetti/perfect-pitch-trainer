@@ -41,4 +41,4 @@ Deployed to https://mcastagnetti.github.io/perfect-pitch-trainer/ from `main` (G
 
 Code: [MIT](LICENSE).
 
-Piano samples: [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, licensed under [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Piano samples: [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, licensed under [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). The files in `public/samples/piano/` come from the mp3 set published by Tone.js (`https://tonejs.github.io/audio/salamander/`), re-encoded to mono 128 kbps and trimmed to 2 s with a fade out.

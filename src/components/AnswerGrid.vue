@@ -1,0 +1,148 @@
+<script setup lang="ts">
+import { sortChromatic, type PitchClass } from '@/core/music/pitch';
+import { useNoteNames } from '@/composables/useNoteNames';
+import { computed, onBeforeUnmount, onMounted } from 'vue';
+
+export type NoteMark = 'correct' | 'wrong';
+
+const props = withDefaults(
+  defineProps<{
+    /** The pool in note order: shortcut keys follow this order, buttons are shown chromatically. */
+    notes: PitchClass[];
+    disabled?: boolean;
+    marks?: Partial<Record<PitchClass, NoteMark>>;
+  }>(),
+  { disabled: false, marks: () => ({}) },
+);
+
+const emit = defineEmits<{ answer: [pitchClasses: PitchClass[]] }>();
+
+const SHORTCUT_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='] as const;
+
+const { display, spoken } = useNoteNames();
+
+const buttons = computed(() =>
+  sortChromatic(props.notes).map((pc) => ({
+    pc,
+    name: display(pc),
+    label: spoken(pc),
+    shortcut: SHORTCUT_KEYS[props.notes.indexOf(pc)],
+    mark: props.marks[pc],
+  })),
+);
+
+// 2 side by side, 3 in a row, 2 x 2, then 3 columns up to 3 x 4.
+const columns = computed(() => (props.notes.length === 3 || props.notes.length > 4 ? 3 : 2));
+
+function choose(pc: PitchClass): void {
+  if (!props.disabled) emit('answer', [pc]);
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (props.disabled || event.ctrlKey || event.metaKey || event.altKey) return;
+  const index = (SHORTCUT_KEYS as readonly string[]).indexOf(event.key);
+  const pc = props.notes[index];
+  if (index < 0 || pc === undefined) return;
+  event.preventDefault();
+  choose(pc);
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown));
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
+</script>
+
+<template>
+  <div class="answer-grid" role="group" :style="{ '--columns': columns }">
+    <button
+      v-for="button in buttons"
+      :key="button.pc"
+      type="button"
+      class="answer-grid__note"
+      :class="button.mark && `answer-grid__note--${button.mark}`"
+      :data-pitch-class="button.pc"
+      :aria-label="button.label"
+      :aria-keyshortcuts="button.shortcut"
+      :disabled="disabled"
+      @click="choose(button.pc)"
+    >
+      <span class="answer-grid__name">{{ button.name }}</span>
+      <span class="answer-grid__shortcut" aria-hidden="true">{{ button.shortcut }}</span>
+    </button>
+  </div>
+</template>
+
+<style scoped>
+.answer-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.answer-grid__note {
+  position: relative;
+  min-width: var(--touch-target);
+  min-height: calc(var(--touch-target) * 1.5);
+  padding: var(--space-2);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-black);
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.answer-grid__note:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.answer-grid__note:disabled {
+  cursor: default;
+}
+
+.answer-grid__note--correct {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-on-primary);
+  animation: flash 400ms ease-out;
+}
+
+.answer-grid__note--wrong {
+  border-color: var(--color-error);
+  background: var(--color-error);
+  color: var(--color-on-primary);
+}
+
+.answer-grid__shortcut {
+  display: none;
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .answer-grid__shortcut {
+    display: block;
+  }
+}
+
+.answer-grid__note--correct .answer-grid__shortcut,
+.answer-grid__note--wrong .answer-grid__shortcut {
+  color: inherit;
+}
+
+@keyframes flash {
+  from {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 8px rgb(31 157 85 / 30%);
+  }
+}
+</style>

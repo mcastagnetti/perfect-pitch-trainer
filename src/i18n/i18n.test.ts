@@ -36,7 +36,7 @@ describe('i18n', () => {
 
   it('translates with the chosen locale', () => {
     expect(createAppI18n('fr').global.t('home.title')).toBe('ChromaTone');
-    expect(createAppI18n('fr').global.t('home.comingSoon')).toBe(fr.home.comingSoon);
-    expect(createAppI18n('en').global.t('home.comingSoon')).toBe(en.home.comingSoon);
+    expect(createAppI18n('fr').global.t('home.start')).toBe(fr.home.start);
+    expect(createAppI18n('en').global.t('home.start')).toBe(en.home.start);
   });
 });

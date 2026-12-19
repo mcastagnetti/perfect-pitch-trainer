@@ -1,0 +1,22 @@
+import type { MidiNote } from '@/core/music/pitch';
+import type { Timbre } from '@/core/music/timbre';
+
+export type FeedbackCue = 'correct' | 'wrong';
+
+/** Target sound length (spec 03). */
+export const TARGET_DURATION_MS = 1200;
+
+/** The only way the app makes sound. Stores receive it through `AppServices`; components never touch it. */
+export interface AudioEngine {
+  /** Resolves when the samples are loaded. */
+  readonly ready: Promise<void>;
+  /** Starts the audio context. Call it synchronously from a user gesture handler (Start button). */
+  unlock(): Promise<void>;
+  /** Plays notes together. Resolves when `durationMs` has elapsed (the release tail may still ring). */
+  play(notes: readonly MidiNote[], timbre: Timbre, durationMs?: number): Promise<void>;
+  /** Short non-pitched sound, never usable as a pitch reference. */
+  playCue(cue: FeedbackCue): void;
+  /** 0..1 master volume. */
+  setVolume(volume: number): void;
+  stopAll(): void;
+}

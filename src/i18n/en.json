@@ -5,6 +5,35 @@
   "home": {
     "title": "ChromaTone",
     "tagline": "Train your perfect pitch, a few minutes a day.",
-    "comingSoon": "The first exercises are on their way."
+    "stage": "{count} notes",
+    "start": "Start",
+    "loading": "Loading sounds…",
+    "audioError": "The sounds could not be loaded. Check your connection and reload the page."
+  },
+  "notes": {
+    "natural": "{name}",
+    "sharp": "{name} sharp",
+    "flat": "{name} flat",
+    "or": "{first} or {second}"
+  },
+  "session": {
+    "progress": "{current} / {total}",
+    "progressLabel": "Question {current} of {total}",
+    "close": "Leave the session",
+    "listening": "Listen…",
+    "prompt": "Which note is it?",
+    "correct": "Correct!",
+    "wrong": "It was",
+    "replayTarget": "The note",
+    "replayAnswer": "Your answer",
+    "continue": "Continue",
+    "answers": "Notes"
+  },
+  "summary": {
+    "title": "Session complete",
+    "accuracy": "Accuracy",
+    "detail": "{correct} correct out of {answered}",
+    "again": "Another session",
+    "home": "Home"
   }
 }

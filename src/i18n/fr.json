@@ -5,6 +5,35 @@
   "home": {
     "title": "ChromaTone",
     "tagline": "Entraîne ton oreille absolue, quelques minutes par jour.",
-    "comingSoon": "Les premiers exercices arrivent bientôt."
+    "stage": "{count} notes",
+    "start": "Commencer",
+    "loading": "Chargement des sons…",
+    "audioError": "Les sons n'ont pas pu être chargés. Vérifie ta connexion et recharge la page."
+  },
+  "notes": {
+    "natural": "{name}",
+    "sharp": "{name} dièse",
+    "flat": "{name} bémol",
+    "or": "{first} ou {second}"
+  },
+  "session": {
+    "progress": "{current} / {total}",
+    "progressLabel": "Question {current} sur {total}",
+    "close": "Quitter la session",
+    "listening": "Écoute…",
+    "prompt": "Quelle est cette note ?",
+    "correct": "Bravo !",
+    "wrong": "C'était",
+    "replayTarget": "La note",
+    "replayAnswer": "Ta réponse",
+    "continue": "Continuer",
+    "answers": "Notes"
+  },
+  "summary": {
+    "title": "Session terminée",
+    "accuracy": "Précision",
+    "detail": "{correct} bonnes réponses sur {answered}",
+    "again": "Nouvelle session",
+    "home": "Accueil"
   }
 }

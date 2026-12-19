@@ -2,11 +2,19 @@ import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import App from './App.vue';
 import { createAppI18n } from './i18n';
-import { router } from './router';
+import { createAppRouter } from './router';
+import { SERVICES_KEY } from './services';
+import { createBrowserServices } from './services/browser';
+import { useSettingsStore } from './stores/settings';
 import './styles/tokens.css';
 import './styles/global.css';
 
-const i18n = createAppI18n();
+const app = createApp(App);
+const pinia = createPinia();
+app.provide(SERVICES_KEY, createBrowserServices());
+app.use(pinia);
+
+const i18n = createAppI18n(useSettingsStore(pinia).locale);
 document.documentElement.lang = i18n.global.locale.value;
 
-createApp(App).use(createPinia()).use(router).use(i18n).mount('#app');
+app.use(createAppRouter()).use(i18n).mount('#app');
