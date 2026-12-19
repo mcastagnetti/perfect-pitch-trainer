@@ -12,7 +12,10 @@ export const usePwaStore = defineStore('pwa', () => {
 
   // Reloading mid-session would lose the running exercise (spec 07).
   const sessionRunning = computed(
-    () => session.phase === 'question' || session.phase === 'feedback',
+    () =>
+      session.phase === 'introduction' ||
+      session.phase === 'question' ||
+      session.phase === 'feedback',
   );
   const bannerVisible = computed(
     () => updateAvailable.value && !dismissed.value && !sessionRunning.value,

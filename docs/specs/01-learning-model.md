@@ -56,11 +56,13 @@ Rule 3 replaces "5 answers per note inside the 30-answer window", which is impos
 Qualification is checked after each answer but only **acted upon at the end of a session**: the summary screen proposes the level-up. The user can:
 
 - **Accept**: the stage advances, the new note is introduced (see Introducing a note).
-- **Decline** ("keep practicing"): nothing changes. The proposal comes back at the end of the next session where the user still qualifies.
+- **Decline** ("keep practicing"): the stage does not change and `pendingLevelUp` is set. The proposal comes back at the end of the next session where the user still qualifies. `pendingLevelUp` is cleared on accept, or at the end of a session where the user no longer qualifies.
+
+The final stage `(3, 12)` never qualifies. Moving from `(1, 12)` to `(2, 4)` or from `(2, 12)` to `(3, 4)` adds no note: the proposal offers the next voice count instead.
 
 ## Introducing a note
 
-When the pool grows, the first session at the new stage starts with a short **introduction**: the new note is played 3 times in random octaves with its name shown, and the user's anchor for it (if any) is displayed. This introduction is not scored.
+When the pool grows, the first session at the new stage starts with a short **introduction**: the new note is played 3 times, once in each octave of C3..B5 in random order, with its name shown, and the user's anchor for it (if any) is displayed. This introduction is not scored. The user then starts the questions with a button (or `Enter`). The introduction is due as long as no question was answered at the stage, so leaving during it brings it back next time. Changing the voice count adds no note, so there is no introduction.
 
 ## Target selection
 
@@ -117,7 +119,9 @@ A note stops being fragile as soon as the condition no longer holds.
 ```ts
 nextStage(stage: Stage): Stage | null
 pool(order: PitchClass[], stage: Stage): PitchClass[]
-qualifies(stage: Stage, history: AnswerRecord[]): boolean
+qualifies(stage: Stage, order: PitchClass[], history: AnswerRecord[]): boolean
+addedNote(stage: Stage, order: PitchClass[]): PitchClass | null
+introducedNote(stage: Stage, order: PitchClass[], history: AnswerRecord[]): PitchClass | null
 fragileNotes(stage: Stage, history: AnswerRecord[]): PitchClass[]
 pickTarget(stage: Stage, order: PitchClass[], history: AnswerRecord[], rng: Rng): PitchClass[]
 voiceTarget(target: PitchClass[], rng: Rng): MidiNote[]

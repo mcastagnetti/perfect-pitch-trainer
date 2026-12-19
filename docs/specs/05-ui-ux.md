@@ -61,7 +61,7 @@ See [02-exercise-flow.md](02-exercise-flow.md). Top: progress bar and close butt
 
 ### Session summary
 
-See [02-exercise-flow.md](02-exercise-flow.md). The level-up proposal is a modal on top of the summary, with the new note's name and color and two buttons: "Add [note]" and "Keep practicing".
+See [02-exercise-flow.md](02-exercise-flow.md). The level-up proposal is a modal on top of the summary, with the new note's name and color and two buttons: "Add [note]" and "Keep practicing". When the next stage changes the voice count, the modal offers "N notes at once" instead of a note.
 
 ### Progress
 

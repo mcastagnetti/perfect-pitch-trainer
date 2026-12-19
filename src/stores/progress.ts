@@ -1,4 +1,5 @@
 import type { AnswerRecord } from '@/core/learning/answer';
+import { introducedNote as introducedNoteAt, nextStage, qualifies } from '@/core/learning/level-up';
 import { initialProgress, type Progress } from '@/core/learning/progress';
 import { pool as poolOf } from '@/core/learning/stage';
 import { useServices } from '@/services';
@@ -8,13 +9,20 @@ import { reportStorageError } from './storage-errors';
 
 /** The user's level (the `Progress` record, saved on change) and answer history (the `answers` store). */
 export const useProgressStore = defineStore('progress', () => {
-  const { repositories } = useServices();
+  const { repositories, clock } = useServices();
   const state = reactive<Progress>(initialProgress());
   /** Oldest first. Replaced, never mutated in place. */
   const history = shallowRef<readonly AnswerRecord[]>([]);
 
   /** Note order, newest note last. */
   const pool = computed(() => poolOf(state.noteOrder, state.stage));
+
+  /** Level-up criterion at the current stage (spec 01); acted upon at the end of a session only. */
+  const qualified = computed(() => qualifies(state.stage, state.noteOrder, history.value));
+  /** The note to introduce before the next question, if the stage is new. */
+  const introducedNote = computed(() =>
+    introducedNoteAt(state.stage, state.noteOrder, history.value),
+  );
 
   watch(state, () => repositories.progress.save(state).catch(reportStorageError), { deep: true });
 
@@ -32,5 +40,27 @@ export const useProgressStore = defineStore('progress', () => {
     repositories.answers.add(record).catch(reportStorageError);
   }
 
-  return { ...toRefs(state), history, pool, load, recordAnswer };
+  function acceptLevelUp(): void {
+    const next = nextStage(state.stage);
+    if (!next) return;
+    state.stage = next;
+    state.stageHistory.push({ stage: { ...next }, reachedAt: new Date(clock()).toISOString() });
+    state.pendingLevelUp = false;
+  }
+
+  function declineLevelUp(): void {
+    state.pendingLevelUp = true;
+  }
+
+  return {
+    ...toRefs(state),
+    history,
+    pool,
+    qualified,
+    introducedNote,
+    load,
+    recordAnswer,
+    acceptLevelUp,
+    declineLevelUp,
+  };
 });
