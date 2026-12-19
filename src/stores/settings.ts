@@ -20,8 +20,14 @@ export const useSettingsStore = defineStore('settings', () => {
 
   async function load(): Promise<void> {
     const saved = await repositories.settings.get();
-    // Defaults first, so fields added after the record was saved get a value.
-    if (saved) Object.assign(state, defaultSettings(saved.locale), saved);
+    // Defaults first, so fields added after the record was saved get a value. Nothing saved (first
+    // launch, or after a reset) means defaults, which a reload after import or reset relies on.
+    Object.assign(
+      state,
+      saved
+        ? { ...defaultSettings(saved.locale), ...saved }
+        : defaultSettings(detectLocale(globalThis.navigator?.language)),
+    );
   }
 
   /** Changes the language and, unless the user picked one, the notation that goes with it. */

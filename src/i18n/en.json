@@ -159,7 +159,43 @@
       "haptics": "Haptics",
       "hapticsHint": "A short vibration when you answer, where your device supports it."
     },
-    "about": "About ChromaTone"
+    "about": "About ChromaTone",
+    "data": {
+      "title": "Data",
+      "export": "Export a backup",
+      "exportHint": "Download all your progress as a file.",
+      "exportButton": "Export",
+      "import": "Import a backup",
+      "importHint": "Restore from a backup file.",
+      "importButton": "Choose",
+      "reset": "Reset all data",
+      "resetHint": "Delete everything stored on this device.",
+      "resetButton": "Reset",
+      "importTitle": "Replace your data with this backup?",
+      "importMessage": "{summary}. Everything currently on this device will be replaced.",
+      "summary": "{sessions}, {answers}, stage {stage}, exported on {date}",
+      "sessionCount": "{n} sessions | {n} session | {n} sessions",
+      "answerCount": "{n} answers | {n} answer | {n} answers",
+      "stage": "{voices} / {notes}",
+      "voiceCount": "{n} voices | {n} voice | {n} voices",
+      "noteCount": "{n} notes | {n} note | {n} notes",
+      "importConfirm": "Replace my data",
+      "importCancel": "Keep my data",
+      "importDone": "Backup imported.",
+      "resetTitle": "Delete all your data?",
+      "resetMessage": "This permanently deletes your sessions and answers, your progress and level, your badges and streak, and your settings, on this device only. Export a backup first if you want to keep them.",
+      "resetConfirm": "Delete everything",
+      "resetCancel": "Keep my data",
+      "resetDone": "All data deleted.",
+      "failed": "Something went wrong while saving. Try again.",
+      "errors": {
+        "notJson": "This file is not a ChromaTone backup (it is not valid JSON).",
+        "notChromatone": "This file is not a ChromaTone backup.",
+        "invalidVersion": "This backup has no valid version number.",
+        "newer": "This backup comes from a newer version of ChromaTone (data version {version}, this app supports up to {supported}). Update the app and try again.",
+        "invalidShape": "This backup file is damaged or incomplete ({path})."
+      }
+    }
   },
   "about": {
     "title": "About",

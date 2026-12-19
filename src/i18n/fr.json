@@ -159,7 +159,43 @@
       "haptics": "Vibrations",
       "hapticsHint": "Une courte vibration quand tu réponds, si ton appareil le permet."
     },
-    "about": "À propos de ChromaTone"
+    "about": "À propos de ChromaTone",
+    "data": {
+      "title": "Données",
+      "export": "Exporter une sauvegarde",
+      "exportHint": "Télécharge toute ta progression dans un fichier.",
+      "exportButton": "Exporter",
+      "import": "Importer une sauvegarde",
+      "importHint": "Restaure depuis un fichier.",
+      "importButton": "Choisir",
+      "reset": "Tout réinitialiser",
+      "resetHint": "Supprime tout ce qui est stocké sur cet appareil.",
+      "resetButton": "Réinitialiser",
+      "importTitle": "Remplacer tes données par cette sauvegarde ?",
+      "importMessage": "{summary}. Tout ce qui est actuellement sur cet appareil sera remplacé.",
+      "summary": "{sessions}, {answers}, niveau {stage}, exportée le {date}",
+      "sessionCount": "{n} session | {n} session | {n} sessions",
+      "answerCount": "{n} réponse | {n} réponse | {n} réponses",
+      "stage": "{voices} / {notes}",
+      "voiceCount": "{n} voix | {n} voix | {n} voix",
+      "noteCount": "{n} note | {n} note | {n} notes",
+      "importConfirm": "Remplacer mes données",
+      "importCancel": "Garder mes données",
+      "importDone": "Sauvegarde importée.",
+      "resetTitle": "Supprimer toutes tes données ?",
+      "resetMessage": "Cela supprime définitivement tes sessions et réponses, ta progression et ton niveau, tes badges et ta série, et tes réglages, sur cet appareil uniquement. Exporte d'abord une sauvegarde si tu veux les garder.",
+      "resetConfirm": "Tout supprimer",
+      "resetCancel": "Garder mes données",
+      "resetDone": "Toutes les données ont été supprimées.",
+      "failed": "Un problème est survenu pendant l'enregistrement. Réessaie.",
+      "errors": {
+        "notJson": "Ce fichier n'est pas une sauvegarde ChromaTone (ce n'est pas du JSON valide).",
+        "notChromatone": "Ce fichier n'est pas une sauvegarde ChromaTone.",
+        "invalidVersion": "Cette sauvegarde n'a pas de numéro de version valide.",
+        "newer": "Cette sauvegarde vient d'une version plus récente de ChromaTone (données en version {version}, cette appli gère jusqu'à la {supported}). Mets l'appli à jour et réessaie.",
+        "invalidShape": "Ce fichier de sauvegarde est abîmé ou incomplet ({path})."
+      }
+    }
   },
   "about": {
     "title": "À propos",

@@ -1,4 +1,5 @@
 import type { Component } from 'vue';
+import DataSection from './DataSection.vue';
 import DisplaySection from './DisplaySection.vue';
 import PracticeSection from './PracticeSection.vue';
 import SoundSection from './SoundSection.vue';
@@ -11,4 +12,5 @@ export const SETTINGS_SECTIONS: { id: string; component: Component }[] = [
   { id: 'practice', component: PracticeSection },
   { id: 'display', component: DisplaySection },
   { id: 'sound', component: SoundSection },
+  { id: 'data', component: DataSection },
 ];

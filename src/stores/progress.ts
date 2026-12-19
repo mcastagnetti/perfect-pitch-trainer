@@ -29,7 +29,8 @@ export const useProgressStore = defineStore('progress', () => {
       repositories.progress.get(),
       repositories.answers.all(),
     ]);
-    if (saved) Object.assign(state, saved);
+    // Nothing saved means the first level, which a reload after a reset relies on.
+    Object.assign(state, saved ?? initialProgress());
     history.value = answers;
   }
 
