@@ -31,7 +31,8 @@
     "quitTitle": "Leave this session?",
     "quitMessage": "Your answers so far are kept, but this session will not count toward your daily goal.",
     "quitConfirm": "Leave",
-    "quitCancel": "Keep going"
+    "quitCancel": "Keep going",
+    "earCleaner": "Clearing your ears…"
   },
   "summary": {
     "title": "Session complete",
@@ -157,7 +158,13 @@
       "feedbackSounds": "Feedback sounds",
       "feedbackSoundsHint": "A short sound when you answer.",
       "haptics": "Haptics",
-      "hapticsHint": "A short vibration when you answer, where your device supports it."
+      "hapticsHint": "A short vibration when you answer, where your device supports it.",
+      "earCleaner": "Ear cleaner",
+      "earCleanerModes": {
+        "notes": "Random notes",
+        "noise": "Noise",
+        "off": "Off"
+      }
     },
     "about": "About ChromaTone"
   },

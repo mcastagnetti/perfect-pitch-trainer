@@ -22,6 +22,139 @@ function otherPoolNote(pc: PitchClass): PitchClass {
   return pc === 0 ? 6 : 0;
 }
 
+describe('ear cleaner', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  function holdingSetup(sessionLength: number) {
+    const services = createTestServices({ audioOptions: { holdPlayback: true } });
+    createTestPinia(services);
+    useSettingsStore().sessionLength = sessionLength;
+    return { services, session: useSessionStore(), settings: useSettingsStore() };
+  }
+
+  function answerCorrectly(services: TestServices, session: ReturnType<typeof useSessionStore>) {
+    session.answer([heardPitchClass(services)]);
+  }
+
+  it('is not played before the first question', () => {
+    const { services, session } = setup();
+    session.start();
+    expect(services.audio.earCleaners).toEqual([]);
+    expect(session.phase).toBe('question');
+  });
+
+  it('plays between feedback and the next target: the next question waits for it to finish', async () => {
+    const { services, session } = holdingSetup(3);
+    session.start();
+    services.audio.finishPlayback();
+    answerCorrectly(services, session);
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+
+    expect(session.phase).toBe('earCleaner');
+    expect(session.isPlaying).toBe(true);
+    expect(services.audio.earCleaners).toHaveLength(1);
+    expect(services.audio.plays).toHaveLength(1);
+    const calls = services.audio.calls.map((c) => c.type);
+    expect(calls.indexOf('earCleaner')).toBeGreaterThan(calls.indexOf('cue'));
+
+    services.audio.finishPlayback();
+    await flushPromises();
+    expect(session.phase).toBe('question');
+    expect(session.progress.current).toBe(2);
+    expect(services.audio.plays).toHaveLength(2);
+    expect(services.audio.calls.at(-1)?.type).toBe('play');
+  });
+
+  it('ignores answers while it plays', async () => {
+    const { services, session } = holdingSetup(3);
+    session.start();
+    services.audio.finishPlayback();
+    answerCorrectly(services, session);
+    session.continue();
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+    session.answer([0]);
+    expect(session.answers).toHaveLength(1);
+    session.continue();
+    expect(session.phase).toBe('earCleaner');
+  });
+
+  it('follows a wrong answer too, once the user taps Continue', async () => {
+    const { services, session } = holdingSetup(3);
+    session.start();
+    services.audio.finishPlayback();
+    session.answer([otherPoolNote(heardPitchClass(services))]);
+    await vi.runAllTimersAsync();
+    services.audio.finishPlayback();
+    session.continue();
+    expect(session.phase).toBe('earCleaner');
+    expect(services.audio.earCleaners).toHaveLength(1);
+  });
+
+  it('is not played after the last question', async () => {
+    const { services, session } = setup(2);
+    session.start();
+    answerCorrectly(services, session);
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+    answerCorrectly(services, session);
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+    expect(session.phase).toBe('finished');
+    expect(services.audio.earCleaners).toHaveLength(1);
+  });
+
+  it.each([
+    ['notes', 8],
+    ['noise', 0],
+    ['off', 0],
+  ] as const)('uses the ear cleaner setting: %s', async (mode, noteCount) => {
+    const { services, session } = setup();
+    useSettingsStore().earCleaner = mode;
+    session.start();
+    answerCorrectly(services, session);
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+    const plan = services.audio.earCleaners[0]!.plan;
+    expect(plan.mode).toBe(mode);
+    expect(plan.notes).toHaveLength(noteCount);
+    expect(plan.notes.every((n) => n.timbre === 'piano')).toBe(true);
+  });
+
+  it('draws a new random sequence each time', async () => {
+    const { services, session } = setup();
+    session.start();
+    for (let i = 0; i < 2; i++) {
+      answerCorrectly(services, session);
+      await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+    }
+    const [first, second] = services.audio.earCleaners;
+    expect(first!.plan.notes.map((n) => n.midi)).not.toEqual(second!.plan.notes.map((n) => n.midi));
+  });
+
+  it('stops when the user quits, and the next question never starts', async () => {
+    const { services, session } = holdingSetup(3);
+    session.start();
+    services.audio.finishPlayback();
+    answerCorrectly(services, session);
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+    session.quit();
+    expect(session.phase).toBe('idle');
+    expect(services.audio.calls.at(-1)).toEqual({ type: 'stopAll' });
+    services.audio.finishPlayback();
+    await flushPromises();
+    expect(session.phase).toBe('idle');
+    expect(services.audio.plays).toHaveLength(1);
+  });
+
+  it('still asks the next question when the engine fails to play the cleaner', async () => {
+    const { services, session } = setup();
+    services.audio.playEarCleaner = () => Promise.reject(new Error('not ready'));
+    session.start();
+    answerCorrectly(services, session);
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+    expect(session.phase).toBe('question');
+    expect(session.progress.current).toBe(2);
+  });
+});
+
 describe('session store', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
@@ -86,6 +219,7 @@ describe('session store', () => {
     expect(session.phase).toBe('feedback');
 
     session.continue();
+    await flushPromises();
     expect(session.phase).toBe('question');
     expect(session.progress.current).toBe(2);
   });
@@ -111,11 +245,12 @@ describe('session store', () => {
     expect(session.score).toEqual({ answered: 4, correct: 3, accuracy: 0.75 });
   });
 
-  it('starts another session from the summary with a new id and a fresh score', () => {
+  it('starts another session from the summary with a new id and a fresh score', async () => {
     const { services, session } = setup(1);
     session.start();
     session.answer([heardPitchClass(services)]);
     session.continue();
+    await flushPromises();
     session.start();
     expect(session.phase).toBe('question');
     expect(session.sessionId).toBe('id-3');

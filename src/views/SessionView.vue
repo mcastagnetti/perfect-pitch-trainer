@@ -36,6 +36,11 @@ const marks = computed(() => {
   return result;
 });
 
+const stagePrompt = computed(() => {
+  if (session.phase === 'earCleaner') return t('session.earCleaner');
+  return session.isPlaying ? t('session.listening') : t('session.prompt');
+});
+
 const progressRatio = computed(() =>
   session.plannedLength === 0 ? 0 : session.answers.length / session.plannedLength,
 );
@@ -150,7 +155,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         </p>
         <template v-else>
           <p class="session__prompt">
-            {{ session.isPlaying ? t('session.listening') : t('session.prompt') }}
+            {{ stagePrompt }}
           </p>
         </template>
       </section>

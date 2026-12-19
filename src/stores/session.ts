@@ -1,4 +1,5 @@
 import type { FeedbackCue } from '@/audio/engine';
+import { planEarCleaner } from '@/core/music/ear-cleaner';
 import { localDay } from '@/core/gamification/days';
 import { isCorrectAnswer, scoreAnswers, type AnswerRecord } from '@/core/learning/answer';
 import type { SessionRecord } from '@/core/learning/session';
@@ -19,11 +20,12 @@ export const AUTO_ADVANCE_MS = 600;
 export const REPLAY_DELAY_MS = 400;
 
 /**
- * idle -> question -> feedback -> question ... -> finished.
+ * idle -> question -> feedback -> earCleaner -> question ... -> finished.
  * `question`: the target was played (or is playing), the grid is enabled.
  * `feedback`: answered; correct auto-advances, wrong waits for `continue()`.
+ * `earCleaner`: interference sound before the next question; never before the first or after the last.
  */
-export type SessionPhase = 'idle' | 'question' | 'feedback' | 'finished';
+export type SessionPhase = 'idle' | 'question' | 'feedback' | 'earCleaner' | 'finished';
 
 export interface Question {
   /** 0-based. */
@@ -152,6 +154,27 @@ export const useSessionStore = defineStore('session', () => {
       void completeRecord();
       return;
     }
+    void playEarCleaner(next);
+  }
+
+  /** #8: pass the unlocked timbres here so the cleaner notes use them too. */
+  function earCleanerTimbres(): Timbre[] {
+    return ['piano'];
+  }
+
+  async function playEarCleaner(next: number): Promise<void> {
+    generation += 1;
+    const gen = generation;
+    feedback.value = null;
+    phase.value = 'earCleaner';
+    isPlaying.value = true;
+    try {
+      await audio.playEarCleaner(planEarCleaner(settings.earCleaner, earCleanerTimbres(), rng));
+    } catch (error) {
+      // A broken cleaner must not block the exercise.
+      console.error(error);
+    }
+    if (gen !== generation) return;
     askQuestion(next);
   }
 
