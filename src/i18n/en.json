@@ -5,7 +5,6 @@
   "home": {
     "title": "ChromaTone",
     "tagline": "Train your perfect pitch, a few minutes a day.",
-    "stage": "{count} notes",
     "start": "Start",
     "loading": "Loading sounds…",
     "audioError": "The sounds could not be loaded. Check your connection and reload the page."
@@ -203,5 +202,21 @@
     "attributionTitle": "Piano sounds",
     "attribution": "Piano samples: Salamander Grand Piano by Alexander Holm, licensed under CC-BY 3.0.",
     "attributionLink": "CC-BY 3.0 license"
+  },
+  "wheel": {
+    "label": "Progress",
+    "aria": "Progress wheel, {voices}. Mastered: {mastered}. In training: {training}. Fragile: {fragile}.",
+    "voices": "1 voice | {n} voices",
+    "none": "none",
+    "stageLabel": "Current stage",
+    "stageSingle": "{count} notes",
+    "stagePoly": "{voices} voices, {count} notes",
+    "masteredCount": "{n} mastered",
+    "legend": {
+      "out": "Not in pool",
+      "pool": "In training",
+      "mastered": "Mastered",
+      "fragile": "Fragile"
+    }
   }
 }

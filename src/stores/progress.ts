@@ -3,6 +3,8 @@ import { introducedNote as introducedNoteAt, nextStage, qualifies } from '@/core
 import { fragileNotes } from '@/core/learning/note-stats';
 import { initialProgress, type Progress } from '@/core/learning/progress';
 import { pool as poolOf } from '@/core/learning/stage';
+import { masteredNotes } from '@/core/learning/mastery';
+import { progressWheel } from '@/core/learning/wheel';
 import { useServices } from '@/services';
 import { defineStore } from 'pinia';
 import { computed, reactive, shallowRef, toRefs, watch } from 'vue';
@@ -22,6 +24,11 @@ export const useProgressStore = defineStore('progress', () => {
     const inPool = new Set(pool.value);
     return fragileNotes(state.stage, history.value).filter((pc) => inPool.has(pc));
   });
+
+  /** Notes mastered at the current voice count, chromatic order (spec 01). */
+  const mastered = computed(() => masteredNotes(state.stage, state.noteOrder, state.stage.voices));
+  /** The progress wheel rings, outer (1 voice) first (spec 04). */
+  const wheel = computed(() => progressWheel(state.stage, state.noteOrder, fragile.value));
 
   /** Level-up criterion at the current stage (spec 01); acted upon at the end of a session only. */
   const qualified = computed(() => qualifies(state.stage, state.noteOrder, history.value));
@@ -63,6 +70,8 @@ export const useProgressStore = defineStore('progress', () => {
     history,
     pool,
     fragile,
+    mastered,
+    wheel,
     qualified,
     introducedNote,
     load,

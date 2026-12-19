@@ -5,7 +5,6 @@
   "home": {
     "title": "ChromaTone",
     "tagline": "Entraîne ton oreille absolue, quelques minutes par jour.",
-    "stage": "{count} notes",
     "start": "Commencer",
     "loading": "Chargement des sons…",
     "audioError": "Les sons n'ont pas pu être chargés. Vérifie ta connexion et recharge la page."
@@ -203,5 +202,21 @@
     "attributionTitle": "Sons de piano",
     "attribution": "Échantillons de piano : Salamander Grand Piano par Alexander Holm, sous licence CC-BY 3.0.",
     "attributionLink": "Licence CC-BY 3.0"
+  },
+  "wheel": {
+    "label": "Progression",
+    "aria": "Roue de progression, {voices}. Maîtrisées : {mastered}. En entraînement : {training}. Fragiles : {fragile}.",
+    "voices": "1 voix | {n} voix",
+    "none": "aucune",
+    "stageLabel": "Niveau actuel",
+    "stageSingle": "{count} notes",
+    "stagePoly": "{voices} voix, {count} notes",
+    "masteredCount": "0 maîtrisée | 1 maîtrisée | {n} maîtrisées",
+    "legend": {
+      "out": "Hors du lot",
+      "pool": "En entraînement",
+      "mastered": "Maîtrisée",
+      "fragile": "Fragile"
+    }
   }
 }
