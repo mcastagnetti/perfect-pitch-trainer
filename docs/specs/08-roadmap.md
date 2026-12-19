@@ -1,18 +1,31 @@
 # 08. Roadmap
 
-## v1 milestones
+## v1 tickets
 
-Each milestone is one branch and one pull request, reviewed and tested before merging.
+v1 is built from GitHub issues, each a vertical slice with blocking edges. Each ticket gets its own branch, merged into one integration branch, then a single pull request to `main`. The issue is the reference for scope and acceptance criteria; this table is an index.
 
-| # | Milestone | Content | Done when |
+| Issue | Title | Blocked by | Specs |
 | --- | --- | --- | --- |
-| M1 | Scaffold | Vite + Vue + TS, Pinia, Router, vue-i18n (fr, en), ESLint, Prettier, Vitest, design tokens, CI and deploy workflows, placeholder Home | The placeholder app is live on GitHub Pages and CI passes |
-| M2 | Learning core | `src/core/music` and `src/core/learning` with full tests ([01](01-learning-model.md)) | All rules covered by passing tests |
-| M3 | Audio | `AudioEngine`, Salamander subset, synth timbres, ear cleaner, cues, fake engine ([03](03-audio.md)) | A debug page plays every timbre, chord and cleaner mode on a phone |
-| M4 | Session and storage | Repositories (IndexedDB + in memory), Session screen, answer grid, feedback, summary, level-up proposal ([02](02-exercise-flow.md), [06](06-data-and-storage.md)) | A full session can be played on a phone and progress survives a reload |
-| M5 | Gamification | Days, streak, jokers, badges, daily goal, progress wheel, mascot ([04](04-gamification.md)) | Rules tested, Home and summary show them |
-| M6 | Onboarding, settings, stats | Onboarding, Settings (incl. anchors, export, import, reset), Progress and Badges screens ([05](05-ui-ux.md)) | Every setting works and a backup can be restored on another device |
-| M7 | PWA and polish | Manifest, icons, offline precache, update prompt, accessibility pass, reduced motion | Installable, a session works in airplane mode, Lighthouse PWA and accessibility checks pass |
+| [#1](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/1) | Scaffold and deploy a placeholder app | None | 07 |
+| [#2](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/2) | Tracer bullet: one in-memory session at stage (1, 2), piano only | #1 | 01, 02, 03, 05 |
+| [#3](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/3) | Persist sessions, answers and progress in IndexedDB | #2 | 06 |
+| [#4](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/4) | Level-up proposal and new note introduction | #3 | 01 |
+| [#5](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/5) | Weighted target selection and fragile notes | #3 | 01 |
+| [#6](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/6) | Settings screen, bottom navigation and About | #3 | 05, 06 |
+| [#7](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/7) | Ear cleaner between questions | #2, #6 | 02, 03 |
+| [#8](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/8) | Synth timbres, unlocks and timbre mode | #4, #6, #7 | 03 |
+| [#9](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/9) | Polyphony: 2 and 3 voices | #4, #5, #10 | 01, 02 |
+| [#10](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/10) | Anchors | #4, #6 | 01, 02, 05 |
+| [#11](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/11) | Streak, jokers and daily goal | #3 | 04 |
+| [#12](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/12) | Mascot | #2 | 04 |
+| [#13](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/13) | Progress wheel | #4, #5 | 04 |
+| [#14](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/14) | Badges | #5, #8, #10, #11 | 04 |
+| [#15](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/15) | Progress screen and confusions | #5, #13 | 02, 05 |
+| [#16](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/16) | Onboarding | #6 | 05 |
+| [#17](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/17) | Export, import and reset | #6 | 06 |
+| [#18](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/18) | Session edge cases | #8 | 02 |
+| [#19](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/19) | PWA and offline | #2 | 07 |
+| [#20](https://github.com/mcastagnetti/perfect-pitch-trainer/issues/20) | Accessibility and reduced motion pass | #7, #9, #12 to #19 | 05 |
 
 ## Later (v2 and beyond)
 

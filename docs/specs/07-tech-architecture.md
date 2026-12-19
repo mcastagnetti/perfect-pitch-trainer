@@ -72,4 +72,4 @@ docs/specs/             # these specs
 
 - Code, comments, commits and specs in English. UI strings in `src/i18n` only.
 - Specs in `docs/specs` are the source of truth: a change of behavior updates the relevant spec in the same pull request.
-- One pull request per milestone of [08-roadmap.md](08-roadmap.md).
+- Work is split into the GitHub issues listed in [08-roadmap.md](08-roadmap.md).

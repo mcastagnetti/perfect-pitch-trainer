@@ -22,6 +22,21 @@ Rules for coding agents working on ChromaTone.
 
 ## Workflow
 
-- One branch and one pull request per milestone of `docs/specs/08-roadmap.md`.
-- Before opening a PR: `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
+- v1 is built from the GitHub issues listed in `docs/specs/08-roadmap.md`, following their blocking edges: one branch per ticket, merged into a single integration branch, then one pull request to `main`.
+- A ticket's acceptance criteria refine the specs; if they disagree, the spec wins unless the ticket says it updates the spec.
+- Before merging into the integration branch or opening a PR: `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
 - Code, comments and commits in English. Comments only for non-obvious constraints.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues (`mcastagnetti/perfect-pitch-trainer`), managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: behavior specs in `docs/specs/`. Until `GLOSSARY.md` exists at the repo root, the glossary is the table in `docs/specs/00-overview.md`. ADRs go in `docs/adr/` when the first one is written. See `docs/agents/domain.md`.
