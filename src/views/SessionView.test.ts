@@ -110,6 +110,27 @@ describe('session flow with the fake audio engine', () => {
     );
   });
 
+  it('between questions the grid is locked and the stage says the ear is being cleared', async () => {
+    const services = createTestServices({ audioOptions: { holdPlayback: true } });
+    const { wrapper } = await mountWithApp(App, { services });
+    await flushPromises();
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+    services.audio.finishPlayback();
+    await noteButton(wrapper, heard(services)).trigger('click');
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+
+    expect(wrapper.text()).toContain(en.session.earCleaner);
+    expect(wrapper.text()).not.toContain(en.session.prompt);
+    expect(noteButton(wrapper, 0).attributes('disabled')).toBeDefined();
+    expect(wrapper.get('[data-expression]').classes()).toContain('mascot--listening');
+
+    services.audio.finishPlayback();
+    await flushPromises();
+    expect(wrapper.text()).not.toContain(en.session.earCleaner);
+    expect(wrapper.get('[data-test="progress"]').text()).toBe('2 / 20');
+  });
+
   it('answers from the keyboard in pool order', async () => {
     const { wrapper, services } = await startSession(20);
     const target = heard(services);

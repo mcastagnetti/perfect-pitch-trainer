@@ -12,6 +12,11 @@ const tone = vi.hoisted(() => {
     options: Record<string, unknown>;
     triggerAttackRelease: ReturnType<typeof vi.fn>;
   }[] = [];
+  const noises: {
+    options: Record<string, unknown>;
+    start: ReturnType<typeof vi.fn>;
+    stop: ReturnType<typeof vi.fn>;
+  }[] = [];
   function chainable<T extends object>(obj: T) {
     return Object.assign(obj, {
       toDestination() {
@@ -26,6 +31,7 @@ const tone = vi.hoisted(() => {
     destination,
     samplers,
     noiseSynths,
+    noises,
     module: {
       start: vi.fn(() => Promise.resolve()),
       loaded: vi.fn(() => Promise.resolve()),
@@ -42,6 +48,15 @@ const tone = vi.hoisted(() => {
         noiseSynths.push(synth);
         return synth;
       }),
+      Noise: vi.fn(function (options: Record<string, unknown>) {
+        const noise = chainable({
+          options,
+          start: vi.fn().mockReturnThis(),
+          stop: vi.fn().mockReturnThis(),
+        });
+        noises.push(noise);
+        return noise;
+      }),
       Filter: vi.fn(function () {
         return chainable({});
       }),
@@ -55,6 +70,7 @@ describe('ToneEngine', () => {
   beforeEach(() => {
     tone.samplers.length = 0;
     tone.noiseSynths.length = 0;
+    tone.noises.length = 0;
     vi.clearAllMocks();
   });
 
@@ -142,5 +158,83 @@ describe('ToneEngine', () => {
     await engine.ready;
     engine.stopAll();
     expect(tone.samplers[0]?.releaseAll).toHaveBeenCalled();
+  });
+
+  describe('ear cleaner', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('schedules each note on the audio clock and resolves after the silence', async () => {
+      vi.useFakeTimers();
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      let done = false;
+      const playing = engine
+        .playEarCleaner({
+          mode: 'notes',
+          notes: [
+            { midi: 36, timbre: 'piano', startMs: 0, durationMs: 150 },
+            { midi: 96, timbre: 'piano', startMs: 190, durationMs: 150 },
+          ],
+          soundMs: 340,
+          silenceMs: 400,
+        })
+        .then(() => (done = true));
+      const calls = tone.samplers[0]!.triggerAttackRelease.mock.calls;
+      expect(calls[0]).toEqual([['C2'], 0.15, 10]);
+      expect(calls[1]?.[0]).toEqual(['C7']);
+      expect(calls[1]?.[1]).toBe(0.15);
+      expect(calls[1]?.[2]).toBeCloseTo(10.19);
+      await vi.advanceTimersByTimeAsync(739);
+      expect(done).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await playing;
+      expect(done).toBe(true);
+    });
+
+    it('plays pink noise with short fades for its duration, then waits out the silence', async () => {
+      vi.useFakeTimers();
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      let done = false;
+      const playing = engine
+        .playEarCleaner({ mode: 'noise', notes: [], soundMs: 1500, silenceMs: 400 })
+        .then(() => (done = true));
+      const noise = tone.noises[0]!;
+      expect(noise.options.type).toBe('pink');
+      expect(noise.options.fadeIn).toBeGreaterThan(0);
+      expect(noise.options.fadeOut).toBeGreaterThan(0);
+      expect(noise.start).toHaveBeenCalledWith(10);
+      // The fade-out starts at the stop time, so the whole sound fits 1.5 s.
+      const stopAt = noise.stop.mock.calls[0]![0] as number;
+      expect(stopAt + (noise.options.fadeOut as number)).toBeCloseTo(11.5);
+      await vi.advanceTimersByTimeAsync(1899);
+      expect(done).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await playing;
+      expect(done).toBe(true);
+    });
+
+    it('off mode is only silence', async () => {
+      vi.useFakeTimers();
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      let done = false;
+      const playing = engine
+        .playEarCleaner({ mode: 'off', notes: [], soundMs: 0, silenceMs: 1000 })
+        .then(() => (done = true));
+      expect(tone.noises[0]!.start).not.toHaveBeenCalled();
+      expect(tone.samplers[0]!.triggerAttackRelease).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1000);
+      await playing;
+      expect(done).toBe(true);
+    });
+
+    it('stopAll cuts the noise', async () => {
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      void engine.playEarCleaner({ mode: 'noise', notes: [], soundMs: 1500, silenceMs: 400 });
+      engine.stopAll();
+      expect(tone.noises[0]!.stop).toHaveBeenLastCalledWith();
+    });
   });
 });

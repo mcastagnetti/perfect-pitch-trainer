@@ -48,7 +48,7 @@ interface Progress {
   noteOrder: PitchClass[]       // 12 items, see 01-learning-model.md
   stage: Stage
   stageHistory: { stage: Stage; reachedAt: string }[] // ISO dates
-  pendingLevelUp: boolean       // user qualified but declined
+  pendingLevelUp: boolean       // user qualified but declined, cleared when no longer qualified
 }
 
 interface AnswerRecord {

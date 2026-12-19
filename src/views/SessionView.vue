@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import AnswerGrid, { type NoteMark } from '@/components/AnswerGrid.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import LevelUpDialog from '@/components/LevelUpDialog.vue';
 import MascotBubble from '@/components/MascotBubble.vue';
 import NoteChip from '@/components/NoteChip.vue';
+import NoteIntroduction from '@/components/NoteIntroduction.vue';
 import SessionSummary from '@/components/SessionSummary.vue';
 import { useMascot } from '@/composables/useMascot';
 import type { PitchClass } from '@/core/music/pitch';
 import { useAudioStore } from '@/stores/audio';
 import { useProgressStore } from '@/stores/progress';
 import { useSessionStore } from '@/stores/session';
+import { useSettingsStore } from '@/stores/settings';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
@@ -18,6 +21,7 @@ const router = useRouter();
 const session = useSessionStore();
 const progress = useProgressStore();
 const audio = useAudioStore();
+const settings = useSettingsStore();
 const continueButton = ref<HTMLButtonElement | null>(null);
 const confirmingQuit = ref(false);
 const mascot = useMascot();
@@ -34,6 +38,11 @@ const marks = computed(() => {
   current.answer.forEach((pc) => (result[pc] = current.target.includes(pc) ? 'correct' : 'wrong'));
   if (!current.correct) current.target.forEach((pc) => (result[pc] = 'correct'));
   return result;
+});
+
+const stagePrompt = computed(() => {
+  if (session.phase === 'earCleaner') return t('session.earCleaner');
+  return session.isPlaying ? t('session.listening') : t('session.prompt');
 });
 
 const progressRatio = computed(() =>
@@ -53,7 +62,13 @@ watch(wrongFeedback, async (value) => {
 });
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Enter' || session.phase !== 'feedback' || confirmingQuit.value) return;
+  if (event.key !== 'Enter' || confirmingQuit.value) return;
+  if (session.phase === 'introduction' && session.introduction?.ready) {
+    event.preventDefault();
+    session.beginQuestions();
+    return;
+  }
+  if (session.phase !== 'feedback') return;
   event.preventDefault();
   session.continue();
 }
@@ -118,7 +133,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         }}</span>
       </header>
 
-      <section class="session__stage" aria-live="polite">
+      <section v-if="!session.introduction" class="session__stage" aria-live="polite">
         <MascotBubble
           :expression="mascot.expression.value"
           :message="mascot.message.value"
@@ -150,12 +165,22 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         </p>
         <template v-else>
           <p class="session__prompt">
-            {{ session.isPlaying ? t('session.listening') : t('session.prompt') }}
+            {{ stagePrompt }}
           </p>
         </template>
       </section>
 
-      <footer class="session__answers">
+      <NoteIntroduction
+        v-else
+        :note="session.introduction.note"
+        :played="session.introduction.played"
+        :ready="session.introduction.ready && !confirmingQuit"
+        :listening="session.isPlaying"
+        :anchor="settings.anchors[session.introduction.note]"
+        @start="session.beginQuestions"
+      />
+
+      <footer v-if="!session.introduction" class="session__answers">
         <AnswerGrid
           :notes="progress.pool"
           :disabled="session.phase !== 'question' || confirmingQuit"
@@ -186,6 +211,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         @cancel="confirmingQuit = false"
       />
     </template>
+
+    <LevelUpDialog
+      v-if="session.levelUp"
+      :note="session.levelUp.note"
+      :voices="session.levelUp.stage.voices"
+      @accept="session.acceptLevelUp"
+      @decline="session.declineLevelUp"
+    />
   </main>
 </template>
 

@@ -31,7 +31,8 @@
     "quitTitle": "Leave this session?",
     "quitMessage": "Your answers so far are kept, but this session will not count toward your daily goal.",
     "quitConfirm": "Leave",
-    "quitCancel": "Keep going"
+    "quitCancel": "Keep going",
+    "earCleaner": "Clearing your ears…"
   },
   "summary": {
     "title": "Session complete",
@@ -44,6 +45,38 @@
     "notHeard": "Not heard",
     "fragile": "Fragile",
     "fragileHint": "Fragile notes come up more often until they are solid again."
+  },
+  "streak": {
+    "label": "Streak",
+    "days": "{n} days | {n} day | {n} days",
+    "jokers": "Jokers",
+    "jokersHeld": "{n} jokers held out of {max} | {n} joker held out of {max} | {n} jokers held out of {max}",
+    "jokerSaved": "A joker saved your {streak}-day streak! | {n} jokers saved your {streak}-day streak!",
+    "lost": "Your {streak}-day streak ended. Every session starts a new one.",
+    "increased": "+1 day",
+    "jokerEarned": "You earned a joker!"
+  },
+  "goal": {
+    "label": "Daily goal",
+    "progress": "{done}/{goal}",
+    "aria": "Daily goal: {done} of {goal} sessions",
+    "reached": "Daily goal reached!"
+  },
+  "levelUp": {
+    "noteTitle": "Ready for a new note?",
+    "noteMessage": "Your ear is ready: add this note to your training.",
+    "add": "Add {note}",
+    "voicesTitle": "Ready for {voices} notes at once?",
+    "voicesMessage": "You know all 12 notes. Next, you will hear {voices} notes together and name each of them.",
+    "startVoices": "Let's go",
+    "keepPracticing": "Keep practicing"
+  },
+  "introduction": {
+    "title": "New note",
+    "hint": "Listen to it {count} times, in different octaves.",
+    "plays": "Played {played} of {total}",
+    "anchor": "Remember: {anchor}",
+    "start": "Start the session"
   },
   "mascot": {
     "greeting": {
@@ -157,7 +190,13 @@
       "feedbackSounds": "Feedback sounds",
       "feedbackSoundsHint": "A short sound when you answer.",
       "haptics": "Haptics",
-      "hapticsHint": "A short vibration when you answer, where your device supports it."
+      "hapticsHint": "A short vibration when you answer, where your device supports it.",
+      "earCleaner": "Ear cleaner",
+      "earCleanerModes": {
+        "notes": "Random notes",
+        "noise": "Noise",
+        "off": "Off"
+      }
     },
     "about": "About ChromaTone",
     "startingPair": {

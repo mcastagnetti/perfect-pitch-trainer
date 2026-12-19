@@ -44,6 +44,13 @@ The timbre used is stored in each `AnswerRecord`, so stats can be split per timb
 
 Played with the current question's timbre pool (random timbre per cleaner note, among unlocked timbres), or pink noise (`Tone.Noise`) in noise mode. See [02-exercise-flow.md](02-exercise-flow.md).
 
+The sequence is drawn in `src/core` (`planEarCleaner`, with the injected RNG) and handed to the engine as an `EarCleanerPlan`, so the engine stays free of randomness:
+
+- Notes mode: 8 notes of 150 ms, one every 190 ms (40 ms gap, about 1.5 s of sound), then 400 ms of silence. Each note draws a pitch class, then an octave that keeps it within C2..C7 (MIDI 36..96).
+- Noise mode: 1.5 s of pink noise (about -22 dB, 150 ms fades in and out), then 400 ms of silence.
+- Off mode: 1 s of silence.
+- `playEarCleaner` resolves after the sound and the silence. `stopAll()` cuts it.
+
 ## Feedback sounds
 
 The correct and wrong cues use short non-pitched sounds (soft click, soft thud) so they do not act as a pitch reference. Can be disabled in settings.
@@ -61,7 +68,7 @@ interface AudioEngine {
   unlock(): Promise<void>
   ready: Promise<void>
   play(notes: MidiNote[], timbre: Timbre, durationMs?: number): Promise<void> // resolves when done
-  playEarCleaner(mode: EarCleanerMode, timbres: Timbre[]): Promise<void>
+  playEarCleaner(plan: EarCleanerPlan): Promise<void> // resolves after the sound and the silence
   playCue(cue: 'correct' | 'wrong'): void
   setVolume(volume: number): void
   stopAll(): void

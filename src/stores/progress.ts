@@ -1,4 +1,5 @@
 import type { AnswerRecord } from '@/core/learning/answer';
+import { introducedNote as introducedNoteAt, nextStage, qualifies } from '@/core/learning/level-up';
 import { fragileNotes } from '@/core/learning/note-stats';
 import { canChangeStartingPair, noteOrderFor, type StartingPair } from '@/core/learning/note-order';
 import { initialProgress, type Progress } from '@/core/learning/progress';
@@ -10,7 +11,7 @@ import { reportStorageError } from './storage-errors';
 
 /** The user's level (the `Progress` record, saved on change) and answer history (the `answers` store). */
 export const useProgressStore = defineStore('progress', () => {
-  const { repositories } = useServices();
+  const { repositories, clock } = useServices();
   const state = reactive<Progress>(initialProgress());
   /** Oldest first. Replaced, never mutated in place. */
   const history = shallowRef<readonly AnswerRecord[]>([]);
@@ -22,6 +23,13 @@ export const useProgressStore = defineStore('progress', () => {
     const inPool = new Set(pool.value);
     return fragileNotes(state.stage, history.value).filter((pc) => inPool.has(pc));
   });
+
+  /** Level-up criterion at the current stage (spec 01); acted upon at the end of a session only. */
+  const qualified = computed(() => qualifies(state.stage, state.noteOrder, history.value));
+  /** The note to introduce before the next question, if the stage is new. */
+  const introducedNote = computed(() =>
+    introducedNoteAt(state.stage, state.noteOrder, history.value),
+  );
 
   watch(state, () => repositories.progress.save(state).catch(reportStorageError), { deep: true });
 
@@ -46,5 +54,29 @@ export const useProgressStore = defineStore('progress', () => {
     return true;
   }
 
-  return { ...toRefs(state), history, pool, fragile, load, recordAnswer, setStartingPair };
+  function acceptLevelUp(): void {
+    const next = nextStage(state.stage);
+    if (!next) return;
+    state.stage = next;
+    state.stageHistory.push({ stage: { ...next }, reachedAt: new Date(clock()).toISOString() });
+    state.pendingLevelUp = false;
+  }
+
+  function declineLevelUp(): void {
+    state.pendingLevelUp = true;
+  }
+
+  return {
+    ...toRefs(state),
+    history,
+    pool,
+    fragile,
+    qualified,
+    introducedNote,
+    load,
+    recordAnswer,
+    acceptLevelUp,
+    declineLevelUp,
+    setStartingPair,
+  };
 });

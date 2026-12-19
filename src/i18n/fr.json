@@ -31,7 +31,8 @@
     "quitTitle": "Quitter la session ?",
     "quitMessage": "Tes réponses sont gardées, mais cette session ne comptera pas dans ton objectif du jour.",
     "quitConfirm": "Quitter",
-    "quitCancel": "Continuer la session"
+    "quitCancel": "Continuer la session",
+    "earCleaner": "On efface ton oreille…"
   },
   "summary": {
     "title": "Session terminée",
@@ -44,6 +45,38 @@
     "notHeard": "Pas entendue",
     "fragile": "Fragile",
     "fragileHint": "Les notes fragiles reviennent plus souvent jusqu'à ce qu'elles soient de nouveau solides."
+  },
+  "streak": {
+    "label": "Série",
+    "days": "{n} jour | {n} jour | {n} jours",
+    "jokers": "Jokers",
+    "jokersHeld": "{n} joker sur {max} | {n} joker sur {max} | {n} jokers sur {max}",
+    "jokerSaved": "Un joker a sauvé ta série de {streak} jours ! | {n} jokers ont sauvé ta série de {streak} jours !",
+    "lost": "Ta série de {streak} jours s'est arrêtée. Chaque session en lance une nouvelle.",
+    "increased": "+1 jour",
+    "jokerEarned": "Tu as gagné un joker !"
+  },
+  "goal": {
+    "label": "Objectif du jour",
+    "progress": "{done}/{goal}",
+    "aria": "Objectif du jour : {done} sessions sur {goal}",
+    "reached": "Objectif du jour atteint !"
+  },
+  "levelUp": {
+    "noteTitle": "Prêt pour une nouvelle note ?",
+    "noteMessage": "Ton oreille est prête : ajoute cette note à ton entraînement.",
+    "add": "Ajouter {note}",
+    "voicesTitle": "Prêt pour {voices} notes à la fois ?",
+    "voicesMessage": "Tu connais les 12 notes. Ensuite, tu entendras {voices} notes ensemble et tu les nommeras toutes.",
+    "startVoices": "C'est parti",
+    "keepPracticing": "Continuer à m'entraîner"
+  },
+  "introduction": {
+    "title": "Nouvelle note",
+    "hint": "Écoute-la {count} fois, dans des octaves différentes.",
+    "plays": "Écoutée {played} fois sur {total}",
+    "anchor": "Souviens-toi : {anchor}",
+    "start": "Commencer la session"
   },
   "mascot": {
     "greeting": {
@@ -157,7 +190,13 @@
       "feedbackSounds": "Sons de retour",
       "feedbackSoundsHint": "Un court son quand tu réponds.",
       "haptics": "Vibrations",
-      "hapticsHint": "Une courte vibration quand tu réponds, si ton appareil le permet."
+      "hapticsHint": "Une courte vibration quand tu réponds, si ton appareil le permet.",
+      "earCleaner": "Effaceur d'oreille",
+      "earCleanerModes": {
+        "notes": "Notes aléatoires",
+        "noise": "Bruit",
+        "off": "Aucun"
+      }
     },
     "about": "À propos de ChromaTone",
     "startingPair": {
