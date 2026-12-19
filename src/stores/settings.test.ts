@@ -58,4 +58,12 @@ describe('settings store language', () => {
     expect(settings.locale).toBe('fr');
     expect(settings.notation).toBe('solfege');
   });
+
+  it('keeps onboardingDone across a reload', async () => {
+    const first = await boot();
+    first.settings.onboardingDone = true;
+    await flushPromises();
+    const { settings } = await boot(first.repositories);
+    expect(settings.onboardingDone).toBe(true);
+  });
 });

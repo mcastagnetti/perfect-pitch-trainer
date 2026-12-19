@@ -1,6 +1,7 @@
 import type { AnswerRecord } from '@/core/learning/answer';
 import { introducedNote as introducedNoteAt, nextStage, qualifies } from '@/core/learning/level-up';
 import { fragileNotes } from '@/core/learning/note-stats';
+import { canChangeStartingPair, noteOrderFor, type StartingPair } from '@/core/learning/note-order';
 import { initialProgress, type Progress } from '@/core/learning/progress';
 import { pool as poolOf } from '@/core/learning/stage';
 import { useServices } from '@/services';
@@ -46,6 +47,13 @@ export const useProgressStore = defineStore('progress', () => {
     repositories.answers.add(record).catch(reportStorageError);
   }
 
+  /** Spec 01: allowed while at stage (1, 2). Returns false when refused. */
+  function setStartingPair(pair: StartingPair): boolean {
+    if (!canChangeStartingPair(state.stage)) return false;
+    state.noteOrder = noteOrderFor(pair);
+    return true;
+  }
+
   function acceptLevelUp(): void {
     const next = nextStage(state.stage);
     if (!next) return;
@@ -69,5 +77,6 @@ export const useProgressStore = defineStore('progress', () => {
     recordAnswer,
     acceptLevelUp,
     declineLevelUp,
+    setStartingPair,
   };
 });
