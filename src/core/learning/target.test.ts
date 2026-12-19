@@ -59,3 +59,30 @@ describe('pickTarget, single voice', () => {
     );
   });
 });
+
+describe('pickTarget, weights', () => {
+  it('draws with the note weights in pool order', () => {
+    // Pool C F♯ A D♯ (newest), weights 1 1 1 2: total 5.
+    const stage: Stage = { voices: 1, poolSize: 4 };
+    expect(pickTarget(stage, DEFAULT_NOTE_ORDER, [], () => 0.59)).toEqual([9]);
+    expect(pickTarget(stage, DEFAULT_NOTE_ORDER, [], () => 0.6)).toEqual([3]);
+  });
+
+  it('favors the notes the user misses', () => {
+    const stage: Stage = { voices: 1, poolSize: 6 };
+    const rng = createRng(3);
+    const history: AnswerRecord[] = [];
+    const counts = new Map<PitchClass, number>();
+    for (let i = 0; i < 3000; i++) {
+      const target = pickTarget(stage, DEFAULT_NOTE_ORDER, history, rng);
+      const pc = target[0] as PitchClass;
+      counts.set(pc, (counts.get(pc) ?? 0) + 1);
+      // The user always misses A (9) and gets everything else right.
+      const answer: PitchClass[] = pc === 9 ? [0] : [pc];
+      history.push(makeAnswer({ stage, target, answer, correct: pc !== 9 }));
+    }
+    // A: 1 + 3 + 1 (fragile) = 5, others 1, A♯ (newest) 2.
+    expect(counts.get(9)).toBeGreaterThan(3 * (counts.get(0) ?? 0));
+    expect(counts.get(10)).toBeGreaterThan(1.5 * (counts.get(0) ?? 0));
+  });
+});

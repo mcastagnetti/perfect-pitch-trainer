@@ -1,4 +1,5 @@
 import type { AnswerRecord } from '@/core/learning/answer';
+import { fragileNotes } from '@/core/learning/note-stats';
 import { initialProgress, type Progress } from '@/core/learning/progress';
 import { pool as poolOf } from '@/core/learning/stage';
 import { useServices } from '@/services';
@@ -15,6 +16,11 @@ export const useProgressStore = defineStore('progress', () => {
 
   /** Note order, newest note last. */
   const pool = computed(() => poolOf(state.noteOrder, state.stage));
+  /** Fragile pool notes, chromatic order (spec 01, Regression). */
+  const fragile = computed(() => {
+    const inPool = new Set(pool.value);
+    return fragileNotes(state.stage, history.value).filter((pc) => inPool.has(pc));
+  });
 
   watch(state, () => repositories.progress.save(state).catch(reportStorageError), { deep: true });
 
@@ -32,5 +38,5 @@ export const useProgressStore = defineStore('progress', () => {
     repositories.answers.add(record).catch(reportStorageError);
   }
 
-  return { ...toRefs(state), history, pool, load, recordAnswer };
+  return { ...toRefs(state), history, pool, fragile, load, recordAnswer };
 });

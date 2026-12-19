@@ -38,7 +38,12 @@
     "accuracy": "Accuracy",
     "detail": "{correct} correct out of {answered}",
     "again": "Another session",
-    "home": "Home"
+    "home": "Home",
+    "perNote": "Accuracy per note",
+    "noteAccuracyLabel": "Session accuracy",
+    "notHeard": "Not heard",
+    "fragile": "Fragile",
+    "fragileHint": "Fragile notes come up more often until they are solid again."
   },
   "mascot": {
     "greeting": {

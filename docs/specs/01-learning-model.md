@@ -119,6 +119,7 @@ nextStage(stage: Stage): Stage | null
 pool(order: PitchClass[], stage: Stage): PitchClass[]
 qualifies(stage: Stage, history: AnswerRecord[]): boolean
 fragileNotes(stage: Stage, history: AnswerRecord[]): PitchClass[]
+noteWeights(stage: Stage, order: PitchClass[], history: AnswerRecord[]): Map<PitchClass, number>
 pickTarget(stage: Stage, order: PitchClass[], history: AnswerRecord[], rng: Rng): PitchClass[]
 voiceTarget(target: PitchClass[], rng: Rng): MidiNote[]
 ```

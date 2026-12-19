@@ -122,6 +122,7 @@ describe('session flow with the fake audio engine', () => {
     const { wrapper } = await finishTwoQuestionSession();
     expect(wrapper.get('[data-test="accuracy"]').text()).toBe('50%');
     expect(wrapper.text()).toContain('1 correct out of 2');
+    expect(wrapper.findAll('[data-test="note-accuracy"]')).toHaveLength(2);
   });
 
   it('the summary mascot encourages under 80 % and is happy from 80 %', async () => {

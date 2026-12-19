@@ -25,3 +25,21 @@ export function pickOne<T>(rng: Rng, items: readonly T[]): T {
   if (items.length === 0) throw new RangeError('pickOne needs at least one item');
   return items[Math.floor(rng() * items.length)] as T;
 }
+
+/** Picks `items[i]` with probability `weights[i] / sum(weights)`. */
+export function pickWeighted<T>(rng: Rng, items: readonly T[], weights: readonly number[]): T {
+  if (items.length === 0 || items.length !== weights.length) {
+    throw new RangeError('pickWeighted needs one weight per item');
+  }
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  if (!(total > 0)) throw new RangeError('pickWeighted needs a positive total weight');
+  let threshold = rng() * total;
+  for (let i = 0; i < items.length; i++) {
+    const weight = weights[i] as number;
+    if (threshold < weight) return items[i] as T;
+    threshold -= weight;
+  }
+  // Float rounding can leave a tiny remainder: fall back to the last item with a weight.
+  const last = weights.findLastIndex((w) => w > 0);
+  return items[last] as T;
+}
