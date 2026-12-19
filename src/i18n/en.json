@@ -31,7 +31,8 @@
     "quitTitle": "Leave this session?",
     "quitMessage": "Your answers so far are kept, but this session will not count toward your daily goal.",
     "quitConfirm": "Leave",
-    "quitCancel": "Keep going"
+    "quitCancel": "Keep going",
+    "earCleaner": "Clearing your ears…"
   },
   "summary": {
     "title": "Session complete",
@@ -44,6 +45,38 @@
     "notHeard": "Not heard",
     "fragile": "Fragile",
     "fragileHint": "Fragile notes come up more often until they are solid again."
+  },
+  "streak": {
+    "label": "Streak",
+    "days": "{n} days | {n} day | {n} days",
+    "jokers": "Jokers",
+    "jokersHeld": "{n} jokers held out of {max} | {n} joker held out of {max} | {n} jokers held out of {max}",
+    "jokerSaved": "A joker saved your {streak}-day streak! | {n} jokers saved your {streak}-day streak!",
+    "lost": "Your {streak}-day streak ended. Every session starts a new one.",
+    "increased": "+1 day",
+    "jokerEarned": "You earned a joker!"
+  },
+  "goal": {
+    "label": "Daily goal",
+    "progress": "{done}/{goal}",
+    "aria": "Daily goal: {done} of {goal} sessions",
+    "reached": "Daily goal reached!"
+  },
+  "levelUp": {
+    "noteTitle": "Ready for a new note?",
+    "noteMessage": "Your ear is ready: add this note to your training.",
+    "add": "Add {note}",
+    "voicesTitle": "Ready for {voices} notes at once?",
+    "voicesMessage": "You know all 12 notes. Next, you will hear {voices} notes together and name each of them.",
+    "startVoices": "Let's go",
+    "keepPracticing": "Keep practicing"
+  },
+  "introduction": {
+    "title": "New note",
+    "hint": "Listen to it {count} times, in different octaves.",
+    "plays": "Played {played} of {total}",
+    "anchor": "Remember: {anchor}",
+    "start": "Start the session"
   },
   "mascot": {
     "greeting": {
@@ -157,9 +190,25 @@
       "feedbackSounds": "Feedback sounds",
       "feedbackSoundsHint": "A short sound when you answer.",
       "haptics": "Haptics",
-      "hapticsHint": "A short vibration when you answer, where your device supports it."
+      "hapticsHint": "A short vibration when you answer, where your device supports it.",
+      "earCleaner": "Ear cleaner",
+      "earCleanerModes": {
+        "notes": "Random notes",
+        "noise": "Noise",
+        "off": "Off"
+      }
+    },
+    "anchors": {
+      "title": "Anchors",
+      "placeholder": "First note of a song you know"
     },
     "about": "About ChromaTone",
+    "startingPair": {
+      "title": "Starting pair",
+      "label": "Starting pair: {first} and {second}",
+      "hint": "The two notes you learn first. Tap a note to swap it in.",
+      "locked": "Locked once you add a third note, so your progress stays consistent."
+    },
     "data": {
       "title": "Data",
       "export": "Export a backup",
@@ -207,5 +256,40 @@
     "attributionTitle": "Piano sounds",
     "attribution": "Piano samples: Salamander Grand Piano by Alexander Holm, licensed under CC-BY 3.0.",
     "attributionLink": "CC-BY 3.0 license"
+  },
+  "onboarding": {
+    "step": "Step {current} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "welcome": {
+      "title": "Welcome to ChromaTone",
+      "bubble": "Hi! I'm your tuning fork, and I'll train your ears with you.",
+      "body": "Absolute pitch means naming a note the moment you hear it, with no reference. With a few minutes a day, it can be learned.",
+      "language": "Language"
+    },
+    "how": {
+      "title": "How it works",
+      "startTitle": "Start with 2 notes",
+      "startBody": "Learn to tell just two notes apart first.",
+      "growTitle": "Add one at 90 %",
+      "growBody": "When you hit 90 % accuracy, a new note joins in.",
+      "minutes": "2 min",
+      "dailyTitle": "A little every day",
+      "dailyBody": "Short sessions beat long ones. You never lose your level."
+    },
+    "setup": {
+      "title": "Let's get set up",
+      "volumeTitle": "Volume check",
+      "volumeHint": "Unmute your device, then play a note.",
+      "play": "Play a note",
+      "heard": "I can hear it",
+      "heardDone": "Great, I can hear it!",
+      "notation": "Note names",
+      "pairTitle": "Starting pair (optional)",
+      "pairHint": "You begin with {first} and {second}. Change it in Settings until you add a third note.",
+      "choosePair": "Choose my own pair",
+      "useDefault": "Keep the default pair",
+      "start": "Start my first session"
+    }
   }
 }

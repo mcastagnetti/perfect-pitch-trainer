@@ -75,6 +75,6 @@ export function noteWeights(
 }
 
 /** Results of every occurrence of `pc`, oldest first. */
-function occurrences(records: readonly AnswerRecord[], pc: PitchClass): boolean[] {
+export function occurrences(records: readonly AnswerRecord[], pc: PitchClass): boolean[] {
   return records.filter((r) => r.target.includes(pc)).map((r) => r.answer.includes(pc));
 }

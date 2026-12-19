@@ -1,6 +1,7 @@
+import type { EarCleanerPlan } from '@/core/music/ear-cleaner';
 import { midiToScientific, type MidiNote } from '@/core/music/pitch';
 import type { Timbre } from '@/core/music/timbre';
-import type { NoiseSynth, Sampler } from 'tone';
+import type { Noise, NoiseSynth, Sampler } from 'tone';
 import { TARGET_DURATION_MS, type AudioEngine, type FeedbackCue } from './engine';
 
 type ToneModule = typeof import('tone');
@@ -24,11 +25,16 @@ const PIANO_SAMPLES: Record<string, string> = {
 };
 
 const DEFAULT_VOLUME = 0.8;
+/** Fades keep the noise from clicking in and out. */
+const NOISE_FADE_S = 0.15;
+/** Pink noise is much louder than a piano note at the same gain. */
+const NOISE_VOLUME_DB = -22;
 
 interface Loaded {
   tone: ToneModule;
   piano: Sampler;
   cues: Record<FeedbackCue, NoiseSynth>;
+  cleanerNoise: Noise;
 }
 
 export interface ToneEngineOptions {
@@ -42,6 +48,8 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
   let volume = DEFAULT_VOLUME;
   // A Tone source throws when started twice at the same time, which fast answers can trigger.
   const lastCueTime: Record<FeedbackCue, number> = { correct: -Infinity, wrong: -Infinity };
+  let noiseStart = -Infinity;
+  let noiseEnd = -Infinity;
 
   const ready = (async () => {
     const tone = await import('tone');
@@ -50,7 +58,17 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
       baseUrl: sampleBaseUrl,
       release: 1,
     }).toDestination();
-    loaded = { tone, piano, cues: createCues(tone) };
+    loaded = {
+      tone,
+      piano,
+      cues: createCues(tone),
+      cleanerNoise: new tone.Noise({
+        type: 'pink',
+        volume: NOISE_VOLUME_DB,
+        fadeIn: NOISE_FADE_S,
+        fadeOut: NOISE_FADE_S,
+      }).toDestination(),
+    };
     applyVolume(loaded, volume);
     await tone.loaded();
   })();
@@ -76,6 +94,28 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
       return new Promise((resolve) => setTimeout(resolve, durationMs));
     },
 
+    playEarCleaner(plan: EarCleanerPlan) {
+      const { tone, piano, cleanerNoise } = requireLoaded();
+      const now = tone.now();
+      if (plan.mode === 'notes') {
+        for (const note of plan.notes) {
+          if (note.timbre !== 'piano')
+            throw new Error(`Timbre ${note.timbre} is not supported yet`);
+          piano.triggerAttackRelease(
+            [midiToScientific(note.midi)],
+            note.durationMs / 1000,
+            now + note.startMs / 1000,
+          );
+        }
+      } else if (plan.mode === 'noise') {
+        // Tone throws when a source starts twice at the same time. The fade-out begins at the stop time.
+        noiseStart = Math.max(now, noiseStart + 0.01);
+        noiseEnd = noiseStart + plan.soundMs / 1000;
+        cleanerNoise.start(noiseStart).stop(noiseEnd - NOISE_FADE_S);
+      }
+      return new Promise<void>((resolve) => setTimeout(resolve, plan.soundMs + plan.silenceMs));
+    },
+
     playCue(cue: FeedbackCue) {
       const { tone, cues } = requireLoaded();
       const time = Math.max(tone.now(), lastCueTime[cue] + 0.01);
@@ -89,7 +129,9 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
     },
 
     stopAll() {
-      loaded?.piano.releaseAll();
+      if (!loaded) return;
+      loaded.piano.releaseAll();
+      if (noiseEnd > loaded.tone.now()) loaded.cleanerNoise.stop();
     },
   };
 }

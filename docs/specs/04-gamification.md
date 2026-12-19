@@ -8,6 +8,8 @@ Rules live in pure TypeScript (`src/core/gamification`), tested like the learnin
 
 A "day" is the user's local calendar day (device time zone), from 00:00 to 23:59.
 
+A session counts for the day it started, even if it ends after midnight. Day differences are counted on the calendar, so DST changes never add or remove a day. If the clock moves back to before the last counted day (travelling west), nothing is missed and nothing is counted twice.
+
 ## Daily goal
 
 - Goal: **3 completed sessions per day** by default, configurable from 1 to 10.
@@ -26,8 +28,9 @@ A "day" is the user's local calendar day (device time zone), from 00:00 to 23:59
 - The user earns **1 joker per 7 consecutive counted days** (on days 7, 14, 21...).
 - At most **2 jokers** held at once. Earning one while holding 2 does nothing.
 - When the app detects missed days since the last counted day, it spends one joker per missed day, oldest first. A day saved by a joker keeps the streak alive but does not increase it.
-- If there are not enough jokers for all missed days, the streak resets to 0 and the remaining jokers are kept.
-- A message explains what happened ("A joker saved your 12-day streak!").
+- If there are not enough jokers for all missed days, the streak resets to 0 and no joker is spent: all jokers held are kept.
+- Each missed day is settled once: a day saved by a joker is never paid again on a later check.
+- A message explains what happened ("A joker saved your 12-day streak!"): on Home when found on app open, on the session summary when found at the end of a session.
 
 ## Progress wheel
 

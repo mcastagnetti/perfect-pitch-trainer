@@ -9,6 +9,7 @@ import { flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useBackupStore } from './backup';
 import { loadPersistedStores } from './load';
+import { useGamificationStore } from './gamification';
 import { useProgressStore } from './progress';
 import { useSettingsStore } from './settings';
 
@@ -21,6 +22,7 @@ async function boot(seed: Parameters<typeof createInMemoryRepositories>[0] = {})
     backup: useBackupStore(),
     settings: useSettingsStore(),
     progress: useProgressStore(),
+    gamification: useGamificationStore(),
   };
 }
 
@@ -71,7 +73,7 @@ describe('backup store', () => {
     });
     const { text } = await source.backup.exportData();
 
-    const { backup, settings, progress, repositories } = await boot({
+    const { backup, settings, progress, gamification, repositories } = await boot({
       settings: { ...defaultSettings('en'), sessionLength: 10 },
       answers: [makeAnswer({ id: 'local-1' }), makeAnswer({ id: 'local-2' })],
     });
@@ -85,12 +87,14 @@ describe('backup store', () => {
     expect(progress.history.map((r) => r.id)).toEqual(['imported']);
     expect((await repositories.answers.all()).map((r) => r.id)).toEqual(['imported']);
     expect(await repositories.gamification.get()).toMatchObject({ streak: 5 });
+    expect(gamification.streak).toBe(5);
   });
 
   it('reset wipes the data and the stores go back to their defaults', async () => {
-    const { backup, settings, progress, repositories } = await boot({
+    const { backup, settings, progress, gamification, repositories } = await boot({
       settings: { ...defaultSettings('en'), sessionLength: 40 },
       progress: level3,
+      gamification: { ...initialGamificationState(), streak: 7 },
       answers: [makeAnswer({ id: 'a1' })],
     });
     await backup.reset();
@@ -99,6 +103,7 @@ describe('backup store', () => {
     expect(settings.sessionLength).toBe(20);
     expect(progress.stage).toEqual({ voices: 1, poolSize: 2 });
     expect(progress.history).toEqual([]);
+    expect(gamification.streak).toBe(0);
     expect(await repositories.answers.all()).toEqual([]);
     expect(await repositories.progress.get()).toEqual(initialProgress());
   });

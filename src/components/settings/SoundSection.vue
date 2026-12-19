@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { useSettingsStore } from '@/stores/settings';
+import type { EarCleanerMode } from '@/core/settings';
 import { useI18n } from 'vue-i18n';
+import SettingChoice from './SettingChoice.vue';
 import SettingSlider from './SettingSlider.vue';
 import SettingToggle from './SettingToggle.vue';
 import SettingsSection from './SettingsSection.vue';
 
 const { t } = useI18n();
 const settings = useSettingsStore();
+
+const earCleanerModes = (['notes', 'noise', 'off'] as const).map((value: EarCleanerMode) => ({
+  value,
+  label: t(`settings.sound.earCleanerModes.${value}`),
+}));
 </script>
 
 <template>
@@ -19,6 +26,12 @@ const settings = useSettingsStore();
       :max="100"
       :step="5"
       @update:model-value="(percent: number) => (settings.volume = percent / 100)"
+    />
+    <SettingChoice
+      v-model="settings.earCleaner"
+      data-test="ear-cleaner"
+      :label="t('settings.sound.earCleaner')"
+      :options="earCleanerModes"
     />
     <SettingToggle
       v-model="settings.feedbackSounds"
