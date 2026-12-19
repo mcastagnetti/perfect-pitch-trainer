@@ -99,5 +99,10 @@
       "1": "Phew, your streak is safe thanks to a joker.",
       "2": "Joker to the rescue!"
     }
+  },
+  "pwa": {
+    "updateAvailable": "A new version is ready.",
+    "reload": "Reload",
+    "later": "Later"
   }
 }

@@ -99,5 +99,10 @@
       "1": "Ouf, ta série est sauve grâce à un joker.",
       "2": "Le joker à la rescousse !"
     }
+  },
+  "pwa": {
+    "updateAvailable": "Une nouvelle version est prête.",
+    "reload": "Recharger",
+    "later": "Plus tard"
   }
 }
