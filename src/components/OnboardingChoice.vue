@@ -100,4 +100,10 @@ const labelId = useId();
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .choice__label {
+    transition: background-color 0.12s ease;
+  }
+}
 </style>

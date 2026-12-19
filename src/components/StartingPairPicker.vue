@@ -68,4 +68,10 @@ function pick(pitchClass: PitchClass): void {
 .pair-picker__note[aria-pressed='true']:disabled {
   opacity: 0.85;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .pair-picker__note {
+    transition: background-color 0.12s ease;
+  }
+}
 </style>

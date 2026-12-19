@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useModalFocus } from '@/composables/useModalFocus';
 import { onBeforeUnmount, onMounted, ref, useId } from 'vue';
 
 defineProps<{
@@ -11,6 +12,8 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>();
 
 const titleId = useId();
 const cancelButton = ref<HTMLButtonElement | null>(null);
+const panel = ref<HTMLElement | null>(null);
+useModalFocus(panel);
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key !== 'Escape') return;
@@ -28,7 +31,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 
 <template>
   <div class="confirm" @click.self="emit('cancel')">
-    <div class="confirm__panel" role="alertdialog" aria-modal="true" :aria-labelledby="titleId">
+    <div
+      ref="panel"
+      class="confirm__panel"
+      role="alertdialog"
+      aria-modal="true"
+      :aria-labelledby="titleId"
+    >
       <h2 :id="titleId" class="confirm__title">{{ title }}</h2>
       <p v-if="message" class="confirm__message">{{ message }}</p>
       <div class="confirm__actions">

@@ -263,4 +263,26 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
     box-shadow: 0 0 0 8px rgb(31 157 85 / 30%);
   }
 }
+
+@keyframes flash-fade {
+  from {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answer-grid__note {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .answer-grid__note:active:not(:disabled) {
+    transform: none;
+  }
+
+  .answer-grid__note--correct {
+    animation: flash-fade 400ms ease-out;
+  }
+}
 </style>

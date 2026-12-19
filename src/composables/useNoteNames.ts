@@ -6,18 +6,26 @@ import { useI18n } from 'vue-i18n';
 /** Note names in the user's notation: `display` for the screen, `spoken` for accessible labels. */
 export function useNoteNames() {
   const settings = useSettingsStore();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   function display(pitchClass: PitchClass): string {
     return noteName(pitchClass, settings.notationSettings);
   }
 
-  function spoken(pitchClass: PitchClass): string {
-    const [first, second] = noteSpellings(pitchClass, settings.notationSettings).map((s) =>
+  /** `notation` previews a notation other than the current one (settings choices). */
+  function spoken(pitchClass: PitchClass, notation = settings.notationSettings): string {
+    const [first, second] = noteSpellings(pitchClass, notation).map((s) =>
       t(`notes.${s.accidental}`, { name: s.name }),
     );
     return second ? t('notes.or', { first, second }) : (first ?? '');
   }
 
-  return { display, spoken };
+  /** "C, E and G": spoken names joined for the current language. */
+  function spokenList(pitchClasses: readonly PitchClass[]): string {
+    return new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' }).format(
+      pitchClasses.map((pc) => spoken(pc)),
+    );
+  }
+
+  return { display, spoken, spokenList };
 }

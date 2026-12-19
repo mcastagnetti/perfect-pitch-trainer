@@ -1,11 +1,11 @@
 export const PITCH_CLASS_COUNT = 12;
 
 const SATURATION = 75;
-// Hand-tuned per hue so every color stays bright while text on it stays readable.
-const LIGHTNESS = [55, 52, 52, 50, 46, 46, 46, 55, 60, 58, 55, 55] as const;
+// Hand-tuned per hue so every color stays bright while its ink reaches WCAG AA (4.5:1).
+const LIGHTNESS = [52, 52, 52, 50, 46, 46, 46, 46, 60, 58, 45, 49] as const;
 const DARK_INK = '#1f2430';
 const LIGHT_INK = '#ffffff';
-// Hues where white text on the color reaches a usable contrast.
+// Hues where white text on the color beats the dark ink.
 const LIGHT_INK_PITCH_CLASSES = new Set([0, 7, 8, 9, 10, 11]);
 
 function assertPitchClass(pitchClass: number): void {

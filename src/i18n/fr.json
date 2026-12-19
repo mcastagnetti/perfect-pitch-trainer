@@ -44,7 +44,16 @@
       "missed": "{note}, oubliée"
     },
     "promptChord": "Quelles sont ces notes ?",
-    "replayChord": "L'accord, puis chaque note"
+    "replayChord": "L'accord, puis chaque note",
+    "title": "Session"
+  },
+  "announce": {
+    "correct": "Bravo !",
+    "wrong": "Faux. C'était {note}. Tu as répondu {answer}.",
+    "wrongChord": "Faux. Les notes étaient {notes}. Tu as répondu {answer}.",
+    "question": "{position}. {prompt}",
+    "introduction": "Nouvelle note : {note}.",
+    "finished": "{title}. {detail}."
   },
   "summary": {
     "title": "Session terminée",

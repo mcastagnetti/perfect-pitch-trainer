@@ -9,6 +9,7 @@ import NoteChip from '@/components/NoteChip.vue';
 import NoteIntroduction from '@/components/NoteIntroduction.vue';
 import SessionSummary from '@/components/SessionSummary.vue';
 import { useMascot } from '@/composables/useMascot';
+import { useSessionAnnouncements } from '@/composables/useSessionAnnouncements';
 import { pitchClassOf, type PitchClass } from '@/core/music/pitch';
 import { useAudioStore } from '@/stores/audio';
 import { useProgressStore } from '@/stores/progress';
@@ -27,6 +28,7 @@ const settings = useSettingsStore();
 const continueButton = ref<HTMLButtonElement | null>(null);
 const confirmingQuit = ref(false);
 const mascot = useMascot();
+useSessionAnnouncements();
 
 const feedback = computed(() => session.feedback);
 const wrongFeedback = computed(() =>
@@ -112,6 +114,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 
 <template>
   <main class="session">
+    <h1 class="visually-hidden">{{ t('session.title') }}</h1>
     <SessionSummary
       v-if="session.phase === 'finished'"
       :score="session.score"
@@ -156,7 +159,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         {{ t('session.soundHint') }}
       </p>
 
-      <section v-if="!session.introduction" class="session__stage" aria-live="polite">
+      <section v-if="!session.introduction" class="session__stage">
         <MascotBubble
           :expression="mascot.expression.value"
           :message="mascot.message.value"
@@ -455,5 +458,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 /* With chords the grid's Validate row holds the space Continue takes during feedback. */
 .session__continue--collapsed {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session__progress-fill {
+    transition: none;
+  }
 }
 </style>

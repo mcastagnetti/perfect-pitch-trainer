@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends string">
+import SpokenText from '@/components/SpokenText.vue';
 import { useId } from 'vue';
 import SettingRow from './SettingRow.vue';
 
@@ -6,7 +7,7 @@ defineProps<{
   label: string;
   description?: string;
   modelValue: T;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; spoken?: string }[];
 }>();
 const emit = defineEmits<{ 'update:modelValue': [value: T] }>();
 
@@ -26,7 +27,10 @@ const name = useId();
             :checked="modelValue === option.value"
             @change="emit('update:modelValue', option.value)"
           />
-          <span class="choice__label">{{ option.label }}</span>
+          <span class="choice__label">
+            <SpokenText v-if="option.spoken" :text="option.label" :spoken="option.spoken" />
+            <template v-else>{{ option.label }}</template>
+          </span>
         </label>
       </span>
     </template>

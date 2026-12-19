@@ -103,13 +103,4 @@ function date(iso: string): string {
 .badge:not(.badge--earned) .badge__name {
   color: var(--color-text-muted);
 }
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 </style>

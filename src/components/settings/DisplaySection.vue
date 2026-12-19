@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useNoteNames } from '@/composables/useNoteNames';
 import { noteName } from '@/core/music/notation';
 import type { Locale } from '@/core/settings';
 import { SUPPORTED_LOCALES } from '@/i18n';
@@ -11,6 +12,7 @@ import SettingsSection from './SettingsSection.vue';
 
 const { t } = useI18n();
 const settings = useSettingsStore();
+const { spoken } = useNoteNames();
 
 const languages = SUPPORTED_LOCALES.map((value) => ({
   value,
@@ -22,10 +24,10 @@ const notations = computed(() => [
 ]);
 // Examples use the chosen notation, so the choice previews what the buttons will show.
 const blackKeys = computed(() =>
-  (['sharps', 'both'] as const).map((value) => ({
-    value,
-    label: noteName(1, { notation: settings.notation, blackKeys: value }),
-  })),
+  (['sharps', 'both'] as const).map((value) => {
+    const notation = { notation: settings.notation, blackKeys: value };
+    return { value, label: noteName(1, notation), spoken: spoken(1, notation) };
+  }),
 );
 </script>
 

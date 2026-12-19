@@ -8,7 +8,7 @@ import SettingsSection from './SettingsSection.vue';
 
 const { t } = useI18n();
 const settings = useSettingsStore();
-const { display } = useNoteNames();
+const { display, spoken } = useNoteNames();
 
 // An empty anchor is removed so it counts for nothing (badge `anchors-3`).
 function update(pitchClass: PitchClass, value: string): void {
@@ -26,6 +26,7 @@ function update(pitchClass: PitchClass, value: string): void {
       data-test="anchor"
       :data-pitch-class="pc"
       :label="display(pc)"
+      :spoken-label="spoken(pc)"
       stacked
       tag="label"
     >

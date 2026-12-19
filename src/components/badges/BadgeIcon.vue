@@ -7,13 +7,14 @@ const props = withDefaults(defineProps<{ id: BadgeId; earned: boolean; size?: nu
 });
 
 /** Medal color per badge family; locked badges drop to grey. */
-const HUES: Record<BadgeGroup, string> = {
-  start: 'var(--color-primary)',
-  notes: 'var(--note-4)',
-  chords: 'var(--note-9)',
-  habit: 'var(--color-streak)',
-  sound: 'var(--note-7)',
-  memory: 'var(--note-10)',
+const HUES: Record<BadgeGroup, { hue: string; ink: string }> = {
+  start: { hue: 'var(--color-primary)', ink: 'var(--color-on-primary)' },
+  notes: { hue: 'var(--note-4)', ink: 'var(--note-4-ink)' },
+  chords: { hue: 'var(--note-9)', ink: 'var(--note-9-ink)' },
+  // The day count is text: dark ink keeps 4.5:1 on the orange.
+  habit: { hue: 'var(--color-streak)', ink: 'var(--color-text)' },
+  sound: { hue: 'var(--note-7)', ink: 'var(--note-7-ink)' },
+  memory: { hue: 'var(--note-10)', ink: 'var(--note-10-ink)' },
 };
 
 type Glyph =
@@ -61,7 +62,7 @@ const FLAME =
   'M0 -16c2 6 10 11 10 21a10 10 0 0 1-20 0c0-4.6 2.4-7.8 4.8-10.2.6 3 2 5.2 4.2 6.2C-1 -3 -.7 -10 0 -16z';
 
 const glyph = computed(() => GLYPHS[props.id]);
-const hue = computed(() => HUES[BADGES.find((b) => b.id === props.id)?.group ?? 'start']);
+const colors = computed(() => HUES[BADGES.find((b) => b.id === props.id)?.group ?? 'start']);
 
 /** Points of the `count` dots around a ring of radius 13. */
 const dots = computed(() => {
@@ -78,7 +79,7 @@ const dots = computed(() => {
   <svg
     class="badge-icon"
     :class="{ 'badge-icon--earned': earned }"
-    :style="{ '--badge-hue': hue }"
+    :style="{ '--badge-hue': colors.hue, '--badge-ink': colors.ink }"
     viewBox="-24 -24 48 48"
     :width="size"
     :height="size"
@@ -170,11 +171,11 @@ const dots = computed(() => {
 }
 
 .badge-icon--earned .badge-icon__glyph {
-  stroke: var(--color-surface);
+  stroke: var(--badge-ink);
 }
 
 .badge-icon--earned .badge-icon__glyph .fill,
 .badge-icon--earned .badge-icon__text {
-  fill: var(--color-surface);
+  fill: var(--badge-ink);
 }
 </style>

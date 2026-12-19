@@ -20,7 +20,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <section class="intro" data-test="introduction" aria-live="polite">
+  <section class="intro" data-test="introduction">
     <div class="intro__stage">
       <MascotFigure expression="happy" :listening="listening" :size="96" />
       <p class="intro__label">{{ t('introduction.title') }}</p>

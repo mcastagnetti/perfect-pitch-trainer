@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BottomNav from '@/components/BottomNav.vue';
+import LiveRegion from '@/components/LiveRegion.vue';
 import UpdateBanner from '@/components/UpdateBanner.vue';
 import { useLocaleSync } from '@/composables/useLocaleSync';
 import { useSessionVisibility } from '@/composables/useSessionVisibility';
@@ -18,6 +19,7 @@ const navVisible = computed(() => !route.meta.hideNav);
 
 <template>
   <div class="app" :class="{ 'app--with-nav': navVisible }">
+    <LiveRegion />
     <UpdateBanner />
     <RouterView />
     <BottomNav v-if="navVisible" />

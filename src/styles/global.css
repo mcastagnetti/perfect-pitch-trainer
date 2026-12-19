@@ -30,14 +30,22 @@ button {
   outline-offset: 2px;
 }
 
+/* Reduced motion (spec 05): no movement, only fades. Each component with an animation or a
+   transform transition has its own reduced block, guarded by src/styles/reduced-motion.test.ts. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html {
+    scroll-behavior: auto;
   }
+}
+
+/* Text for screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Standard screen body (Settings, About, placeholders). --bottom-nav-height is set by App.vue while the nav shows. */

@@ -55,4 +55,10 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
 .toggle:checked::after {
   transform: translateX(20px);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle::after {
+    transition: none;
+  }
+}
 </style>

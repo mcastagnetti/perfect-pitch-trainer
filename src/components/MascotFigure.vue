@@ -372,13 +372,22 @@ const CONFETTI = [
   }
 }
 
+@keyframes mascot-fade {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Reduced motion: the body stays still; confetti and sound waves only fade. */
 @media (prefers-reduced-motion: reduce) {
   .mascot__body,
   .mascot__prongs,
-  .mascot__eyes,
-  .mascot__piece,
-  .mascot__wave {
+  .mascot__eyes {
     animation: none !important;
+  }
+
+  .mascot--celebrating .mascot__piece {
+    animation: mascot-fade 1.6s ease-in-out 2;
   }
 }
 </style>

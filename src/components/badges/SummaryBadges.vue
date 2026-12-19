@@ -1,10 +1,28 @@
 <script setup lang="ts">
 import BadgeIcon from '@/components/badges/BadgeIcon.vue';
+import { useAnnouncer } from '@/composables/useAnnouncer';
 import { useSessionStore } from '@/stores/session';
+import { watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 const session = useSessionStore();
+const { announce } = useAnnouncer();
+
+// Badges earned with the summary are part of its announcement (useSessionAnnouncements); this
+// covers the ones earned later, when a level-up is accepted.
+watch(
+  () => session.badgesEarned.length,
+  (count, before) => {
+    if (count > before) announce(titles(session.badgesEarned.slice(before)));
+  },
+);
+
+function titles(ids: readonly string[]): string {
+  return ids
+    .map((id) => t('badges.summaryTitle', { name: t(`badges.items.${id}.name`) }))
+    .join('. ');
+}
 </script>
 
 <template>
@@ -15,7 +33,6 @@ const session = useSessionStore();
       class="summary-badges__item"
       data-test="badge-earned"
       :data-badge="id"
-      role="status"
     >
       <BadgeIcon :id="id" earned :size="56" />
       <span class="summary-badges__text">
@@ -71,6 +88,18 @@ const session = useSessionStore();
   from {
     opacity: 0;
     transform: scale(0.92);
+  }
+}
+
+@keyframes badge-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary-badges__item {
+    animation-name: badge-fade;
   }
 }
 </style>

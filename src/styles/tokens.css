@@ -9,16 +9,16 @@
   --color-text: #1f2430;
   --color-text-muted: #5b6275;
   --color-border: #e3e6ef;
-  --color-success: #1f9d55;
-  --color-error: #d64545;
+  --color-success: #16803f;
+  --color-error: #c53030;
   --color-focus: #4f46e5;
-  --color-warning: #f59e0b;
+  --color-warning: #b45309;
   /* Streak flame and joker star */
   --color-streak: #f97316;
   --color-joker: #eab308;
 
   /* Note colors: hsl(pitchClass * 30, 75%, L), L tuned per hue. -ink is the text color on top. */
-  --note-0: hsl(0, 75%, 55%);
+  --note-0: hsl(0, 75%, 52%);
   --note-0-ink: #ffffff;
   --note-1: hsl(30, 75%, 52%);
   --note-1-ink: #1f2430;
@@ -32,15 +32,15 @@
   --note-5-ink: #1f2430;
   --note-6: hsl(180, 75%, 46%);
   --note-6-ink: #1f2430;
-  --note-7: hsl(210, 75%, 55%);
+  --note-7: hsl(210, 75%, 46%);
   --note-7-ink: #ffffff;
   --note-8: hsl(240, 75%, 60%);
   --note-8-ink: #ffffff;
   --note-9: hsl(270, 75%, 58%);
   --note-9-ink: #ffffff;
-  --note-10: hsl(300, 75%, 55%);
+  --note-10: hsl(300, 75%, 45%);
   --note-10-ink: #ffffff;
-  --note-11: hsl(330, 75%, 55%);
+  --note-11: hsl(330, 75%, 49%);
   --note-11-ink: #ffffff;
 
   /* Radii */

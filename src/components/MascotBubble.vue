@@ -62,4 +62,16 @@ withDefaults(
     transform: translateY(4px);
   }
 }
+
+@keyframes bubble-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-bubble__text {
+    animation-name: bubble-fade;
+  }
+}
 </style>

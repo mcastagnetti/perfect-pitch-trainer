@@ -1,18 +1,23 @@
 <script setup lang="ts">
+import { useId } from 'vue';
 import SettingRow from './SettingRow.vue';
 
 defineProps<{ label: string; description?: string; buttonLabel: string; danger?: boolean }>();
 const emit = defineEmits<{ click: [] }>();
+
+// The name starts with the visible text: "Choose" then the row label.
+const buttonId = useId();
 </script>
 
 <template>
   <SettingRow :label="label" :description="description">
     <template #default="{ labelId, descriptionId }">
       <button
+        :id="buttonId"
         type="button"
         class="action"
         :class="{ 'action--danger': danger }"
-        :aria-labelledby="labelId"
+        :aria-labelledby="`${buttonId} ${labelId}`"
         :aria-describedby="descriptionId"
         @click="emit('click')"
       >

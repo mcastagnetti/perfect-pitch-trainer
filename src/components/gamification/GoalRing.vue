@@ -77,4 +77,10 @@ const dashOffset = computed(
 .goal-ring__text {
   font-weight: var(--font-weight-black);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-ring__fill {
+    transition: none;
+  }
+}
 </style>

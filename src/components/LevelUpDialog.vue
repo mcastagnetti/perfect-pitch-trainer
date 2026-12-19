@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import MascotBubble from '@/components/MascotBubble.vue';
 import NoteChip from '@/components/NoteChip.vue';
+import { useModalFocus } from '@/composables/useModalFocus';
 import { useMascot } from '@/composables/useMascot';
 import { useNoteNames } from '@/composables/useNoteNames';
 import type { Voices } from '@/core/learning/stage';
@@ -14,9 +15,11 @@ const props = defineProps<{ note: PitchClass | null; voices: Voices }>();
 const emit = defineEmits<{ accept: []; decline: [] }>();
 
 const { t } = useI18n();
-const { display } = useNoteNames();
+const { display, spoken } = useNoteNames();
 const titleId = useId();
 const acceptButton = ref<HTMLButtonElement | null>(null);
+const panel = ref<HTMLElement | null>(null);
+useModalFocus(panel);
 const mascot = useMascot();
 
 function onKeydown(event: KeyboardEvent): void {
@@ -37,6 +40,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 <template>
   <div class="level-up">
     <div
+      ref="panel"
       class="level-up__panel"
       role="dialog"
       aria-modal="true"
@@ -61,6 +65,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
           type="button"
           class="level-up__button level-up__button--primary"
           data-test="level-up-accept"
+          :aria-label="note === null ? undefined : t('levelUp.add', { note: spoken(note) })"
           @click="emit('accept')"
         >
           {{ note === null ? t('levelUp.startVoices') : t('levelUp.add', { note: display(note) }) }}

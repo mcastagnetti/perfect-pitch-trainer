@@ -103,6 +103,9 @@ Settings apply immediately and are saved on every change. The bottom navigation 
 
 ## Accessibility
 
-- All buttons have accessible names (note names spelled out for screen readers: "C sharp", "Do dièse").
-- Contrast at least WCAG AA for text.
-- Feedback is announced through an `aria-live` region.
+- All buttons have accessible names (note names spelled out for screen readers: "C sharp", "Do dièse"). Note names shown inside sentences or labels keep the symbol on screen and read the spelled-out form.
+- Contrast at least WCAG AA for text (4.5:1), including the ink on each note color, and 3:1 for focus rings and graphics that carry meaning.
+- Feedback is announced through one shared `aria-live` region (polite, atomic) mounted in the app shell: the question and its position, the verdict with the spelled-out target and answer, the introduction of a new note, the summary and the badges earned.
+- Modal dialogs (leave the session, level-up) move focus inside, keep Tab inside and give focus back when they close.
+- Every screen has a level-one heading, visually hidden when the design has none.
+- `prefers-reduced-motion`: nothing moves (no bounce, wiggle, slide, scale or progress animation). The mascot's sound waves and confetti, speech bubbles and badges only fade.

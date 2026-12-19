@@ -1,15 +1,18 @@
 <script setup lang="ts">
+import SpokenText from '@/components/SpokenText.vue';
 import { useId } from 'vue';
 
 withDefaults(
   defineProps<{
     label: string;
+    /** Screen reader version of `label` (note names). */
+    spokenLabel?: string;
     description?: string;
     /** Control under the text instead of beside it (long controls). */
     stacked?: boolean;
     tag?: 'div' | 'label';
   }>(),
-  { description: undefined, stacked: false, tag: 'div' },
+  { spokenLabel: undefined, description: undefined, stacked: false, tag: 'div' },
 );
 
 const labelId = useId();
@@ -19,7 +22,10 @@ const descriptionId = useId();
 <template>
   <component :is="tag" class="setting-row" :class="{ 'setting-row--stacked': stacked }">
     <span class="setting-row__text">
-      <span :id="labelId" class="setting-row__label">{{ label }}</span>
+      <span :id="labelId" class="setting-row__label">
+        <SpokenText v-if="spokenLabel" :text="label" :spoken="spokenLabel" />
+        <template v-else>{{ label }}</template>
+      </span>
       <span v-if="description" :id="descriptionId" class="setting-row__description">
         {{ description }}
       </span>

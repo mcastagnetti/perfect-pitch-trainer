@@ -2,6 +2,7 @@
 import MascotBubble from '@/components/MascotBubble.vue';
 import NoteChip from '@/components/NoteChip.vue';
 import OnboardingChoice from '@/components/OnboardingChoice.vue';
+import SpokenText from '@/components/SpokenText.vue';
 import StartingPairPicker from '@/components/StartingPairPicker.vue';
 import { useNoteNames } from '@/composables/useNoteNames';
 import { startingPairOf, type StartingPair } from '@/core/learning/note-order';
@@ -26,7 +27,7 @@ const settings = useSettingsStore();
 const progress = useProgressStore();
 const session = useSessionStore();
 const audio = useAudioStore();
-const { display } = useNoteNames();
+const { display, spoken } = useNoteNames();
 
 const step = ref(0);
 const playing = ref(false);
@@ -220,12 +221,20 @@ async function start(): Promise<void> {
           <div class="card">
             <h2 class="card__title">{{ t('onboarding.setup.pairTitle') }}</h2>
             <p class="card__hint">
-              {{
-                t('onboarding.setup.pairHint', {
-                  first: display(defaultPair[0]),
-                  second: display(defaultPair[1]),
-                })
-              }}
+              <SpokenText
+                :text="
+                  t('onboarding.setup.pairHint', {
+                    first: display(defaultPair[0]),
+                    second: display(defaultPair[1]),
+                  })
+                "
+                :spoken="
+                  t('onboarding.setup.pairHint', {
+                    first: spoken(defaultPair[0]),
+                    second: spoken(defaultPair[1]),
+                  })
+                "
+              />
             </p>
             <template v-if="choosingPair">
               <StartingPairPicker v-model="pair" />
@@ -590,11 +599,15 @@ async function start(): Promise<void> {
   color: #fff;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+@media (prefers-reduced-motion: reduce) {
+  .slide-enter-active,
+  .slide-leave-active {
+    transition: opacity 0.18s ease;
+  }
+
+  .slide-enter-from,
+  .slide-leave-to {
+    transform: none;
+  }
 }
 </style>

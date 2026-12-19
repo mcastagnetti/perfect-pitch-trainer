@@ -14,7 +14,7 @@ import SettingsSection from './SettingsSection.vue';
 
 const { t } = useI18n();
 const progress = useProgressStore();
-const { display } = useNoteNames();
+const { display, spoken } = useNoteNames();
 
 const pair = computed(() => startingPairOf(progress.noteOrder));
 const locked = computed(() => !canChangeStartingPair(progress.stage));
@@ -26,6 +26,9 @@ const locked = computed(() => !canChangeStartingPair(progress.stage));
       data-test="starting-pair"
       :label="
         t('settings.startingPair.label', { first: display(pair[0]), second: display(pair[1]) })
+      "
+      :spoken-label="
+        t('settings.startingPair.label', { first: spoken(pair[0]), second: spoken(pair[1]) })
       "
       :description="t('settings.startingPair.hint')"
       stacked
