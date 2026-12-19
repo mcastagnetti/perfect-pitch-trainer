@@ -64,6 +64,7 @@ docs/specs/             # these specs
 - Manifest: name "ChromaTone", short name "ChromaTone", `display: standalone`, portrait, theme and background colors from the design tokens, icons 192, 512 and maskable.
 - Precache the app shell and all piano samples.
 - Update strategy: "prompt to reload" when a new version is available (a small banner), never reload in the middle of a session.
+- The banner (Reload / Later) is hidden while a session is running (question or feedback phase) and shows again once it ends. Icons are rasterized from `public/icons/*.svg` with `pnpm icons`.
 
 ## Deployment
 

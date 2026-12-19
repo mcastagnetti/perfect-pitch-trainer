@@ -2,6 +2,7 @@ import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import App from './App.vue';
 import { createAppI18n } from './i18n';
+import { registerServiceWorker } from './pwa/register';
 import { createAppRouter } from './router';
 import { SERVICES_KEY } from './services';
 import { createBrowserServices } from './services/browser';
@@ -18,3 +19,5 @@ const i18n = createAppI18n(useSettingsStore(pinia).locale);
 document.documentElement.lang = i18n.global.locale.value;
 
 app.use(createAppRouter()).use(i18n).mount('#app');
+
+if (import.meta.env.PROD) registerServiceWorker(pinia);

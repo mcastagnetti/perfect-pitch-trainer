@@ -35,5 +35,10 @@
     "detail": "{correct} correct out of {answered}",
     "again": "Another session",
     "home": "Home"
+  },
+  "pwa": {
+    "updateAvailable": "A new version is ready.",
+    "reload": "Reload",
+    "later": "Later"
   }
 }
