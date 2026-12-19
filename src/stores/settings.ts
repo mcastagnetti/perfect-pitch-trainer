@@ -1,12 +1,12 @@
 import type { NotationSettings } from '@/core/music/notation';
-import { defaultSettings, type Settings } from '@/core/settings';
+import { defaultSettings, withLocale, type Locale, type Settings } from '@/core/settings';
 import { detectLocale } from '@/i18n';
 import { useServices } from '@/services';
 import { defineStore } from 'pinia';
 import { computed, reactive, toRefs, watch } from 'vue';
 import { reportStorageError } from './storage-errors';
 
-/** The `Settings` record of spec 06, one ref per field. Saved on every change; #6 edits it. */
+/** The `Settings` record of spec 06, one ref per field. Saved on every change. */
 export const useSettingsStore = defineStore('settings', () => {
   const { repositories } = useServices();
   const state = reactive<Settings>(defaultSettings(detectLocale(globalThis.navigator?.language)));
@@ -24,5 +24,10 @@ export const useSettingsStore = defineStore('settings', () => {
     if (saved) Object.assign(state, defaultSettings(saved.locale), saved);
   }
 
-  return { ...toRefs(state), notationSettings, load };
+  /** Changes the language and, unless the user picked one, the notation that goes with it. */
+  function setLocale(locale: Locale): void {
+    Object.assign(state, withLocale(state, locale));
+  }
+
+  return { ...toRefs(state), notationSettings, load, setLocale };
 });

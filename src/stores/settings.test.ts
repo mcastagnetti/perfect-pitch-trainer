@@ -48,3 +48,14 @@ describe('settings store persistence', () => {
     expect(settings.anchors).toEqual({ 6: 'The Simpsons' });
   });
 });
+
+describe('settings store language', () => {
+  it('moves the notation with the language and persists both', async () => {
+    const first = await boot(createInMemoryRepositories({ settings: defaultSettings('en') }));
+    first.settings.setLocale('fr');
+    await flushPromises();
+    const { settings } = await boot(first.repositories);
+    expect(settings.locale).toBe('fr');
+    expect(settings.notation).toBe('solfege');
+  });
+});

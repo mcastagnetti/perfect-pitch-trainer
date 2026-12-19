@@ -35,7 +35,7 @@ describe('session flow with the fake audio engine', () => {
 
   it('Start unlocks audio, opens the session and plays the first note', async () => {
     const { wrapper, services, router } = await startSession(20);
-    expect(services.audio.calls[0]).toEqual({ type: 'unlock' });
+    expect(services.audio.calls.find((call) => call.type !== 'volume')).toEqual({ type: 'unlock' });
     expect(router.currentRoute.value.name).toBe('session');
     expect(wrapper.get('[data-test="progress"]').text()).toBe('1 / 20');
     expect(services.audio.plays).toHaveLength(1);

@@ -68,10 +68,10 @@ async function start(): Promise<void> {
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-5);
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--bottom-nav-height, 0px));
   padding: var(--space-5) var(--space-4);
   padding-top: calc(var(--space-7) + var(--safe-top));
-  padding-bottom: calc(var(--space-6) + var(--safe-bottom));
+  padding-bottom: var(--space-6);
   text-align: center;
 }
 

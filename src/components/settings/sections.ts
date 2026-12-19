@@ -1,0 +1,14 @@
+import type { Component } from 'vue';
+import DisplaySection from './DisplaySection.vue';
+import PracticeSection from './PracticeSection.vue';
+import SoundSection from './SoundSection.vue';
+
+/**
+ * The Settings screen, top to bottom. A ticket adds a setting by creating `<Name>Section.vue` here
+ * (built from `SettingsSection` and the `Setting*` row components) and listing it on its own line.
+ */
+export const SETTINGS_SECTIONS: { id: string; component: Component }[] = [
+  { id: 'practice', component: PracticeSection },
+  { id: 'display', component: DisplaySection },
+  { id: 'sound', component: SoundSection },
+];

@@ -108,5 +108,63 @@
     "updateAvailable": "A new version is ready.",
     "reload": "Reload",
     "later": "Later"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "progress": "Progress",
+    "badges": "Badges",
+    "settings": "Settings"
+  },
+  "placeholder": {
+    "comingSoon": "Coming soon."
+  },
+  "settings": {
+    "title": "Settings",
+    "increase": "Increase",
+    "decrease": "Decrease",
+    "practice": {
+      "title": "Practice",
+      "sessionLength": "Session length",
+      "sessionLengthHint": "Questions per session",
+      "dailyGoal": "Daily goal",
+      "dailyGoalHint": "Sessions per day"
+    },
+    "display": {
+      "title": "Display",
+      "language": "Language",
+      "notation": "Note names",
+      "blackKeys": "Black keys",
+      "coloredButtons": "Colored answer buttons",
+      "coloredButtonsHint": "Off by default, so you answer by ear and not by color."
+    },
+    "languages": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "notations": {
+      "solfege": "Do Ré Mi",
+      "letters": "C D E"
+    },
+    "sound": {
+      "title": "Sound and feel",
+      "volume": "Volume",
+      "feedbackSounds": "Feedback sounds",
+      "feedbackSoundsHint": "A short sound when you answer.",
+      "haptics": "Haptics",
+      "hapticsHint": "A short vibration when you answer, where your device supports it."
+    },
+    "about": "About ChromaTone"
+  },
+  "about": {
+    "title": "About",
+    "back": "Back to Settings",
+    "version": "Version {version}",
+    "licenseTitle": "License",
+    "license": "ChromaTone is open source, released under the MIT license.",
+    "source": "Source code on GitHub",
+    "attributionTitle": "Piano sounds",
+    "attribution": "Piano samples: Salamander Grand Piano by Alexander Holm, licensed under CC-BY 3.0.",
+    "attributionLink": "CC-BY 3.0 license"
   }
 }
