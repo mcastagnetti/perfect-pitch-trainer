@@ -2,6 +2,7 @@
 import MascotBubble from '@/components/MascotBubble.vue';
 import SessionNoteAccuracy from '@/components/SessionNoteAccuracy.vue';
 import SummaryBadges from '@/components/badges/SummaryBadges.vue';
+import TopConfusions from '@/components/TopConfusions.vue';
 import TimbreUnlockNotice from '@/components/TimbreUnlockNotice.vue';
 import SummaryStreak from '@/components/gamification/SummaryStreak.vue';
 import { useMascot } from '@/composables/useMascot';
@@ -62,6 +63,7 @@ const accuracy = computed(() =>
     <TimbreUnlockNotice />
     <SummaryBadges />
     <SessionNoteAccuracy />
+    <TopConfusions />
     <SummaryStreak />
     <div class="summary__actions">
       <button

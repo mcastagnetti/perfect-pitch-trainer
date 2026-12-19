@@ -9,7 +9,13 @@ import type { Stage } from '@/core/learning/stage';
 import { pickTarget } from '@/core/learning/target';
 import { pickTimbre, timbrePool } from '@/core/learning/timbres';
 import { voiceTarget } from '@/core/learning/voicing';
-import { midiNote, octaveOf, type MidiNote, type PitchClass } from '@/core/music/pitch';
+import {
+  midiNote,
+  octaveOf,
+  pitchClassOf,
+  type MidiNote,
+  type PitchClass,
+} from '@/core/music/pitch';
 import type { BadgeId } from '@/core/gamification/badges';
 import type { Timbre } from '@/core/music/timbre';
 import { useServices } from '@/services';
@@ -26,6 +32,8 @@ export const AUTO_ADVANCE_MS = 600;
 export const REPLAY_DELAY_MS = 400;
 /** Silence between the plays of a new note's introduction. */
 export const INTRODUCTION_GAP_MS = 600;
+/** Without any answer after this long in the very first session, hint at the iOS silent switch. */
+export const SOUND_HINT_MS = 10_000;
 
 /**
  * idle -> [introduction] -> question -> feedback -> earCleaner -> question ... -> finished.
@@ -51,8 +59,12 @@ export interface Feedback {
   correct: boolean;
   target: PitchClass[];
   answer: PitchClass[];
-  /** Which part of the wrong-answer replay is sounding, for labels. */
-  replaying: 'target' | 'answer' | null;
+  /**
+   * Which part of the wrong-answer replay is sounding, for labels. Single voice: the target, then
+   * the picked note. Chord: the target, then each of its notes alone (`replayingNote`).
+   */
+  replaying: 'target' | 'answer' | 'note' | null;
+  replayingNote: PitchClass | null;
 }
 
 export interface Introduction {
@@ -91,12 +103,20 @@ export const useSessionStore = defineStore('session', () => {
   const timbreUnlocks = ref<Timbre[]>([]);
   /** Badges earned by this session or by accepting its level-up, in order, for the summary. */
   const badgesEarned = ref<BadgeId[]>([]);
+  /** "No sound? Check silent mode and volume": first session, no answer yet after SOUND_HINT_MS. */
+  const soundHint = ref(false);
 
   // Bumped on every question change so stale async continuations do nothing.
   let generation = 0;
   let advanceTimer: ReturnType<typeof setTimeout> | null = null;
   /** The current session's saved record; plain data, saved after every change. */
   let record: SessionRecord | null = null;
+  let hintTimer: ReturnType<typeof setTimeout> | null = null;
+  /** True while the first session has had no answer: the hint may still show up. */
+  let hintPending = false;
+  let backgrounded = false;
+  /** What to do when the app comes back, depending on what the interruption cut. */
+  let resumeAction: (() => void) | null = null;
 
   const progressLabel = computed(() => ({
     current: question.value ? question.value.index + 1 : answers.value.length,
@@ -120,6 +140,8 @@ export const useSessionStore = defineStore('session', () => {
       day: localDay(now),
     };
     void saveRecord();
+    hintPending = progress.history.length === 0;
+    if (hintPending) armSoundHint();
     const note = progress.introducedNote;
     if (note === null) askQuestion(0);
     else introduce(note);
@@ -177,6 +199,7 @@ export const useSessionStore = defineStore('session', () => {
       correct,
       reactionMs: now - current.startedAt,
     };
+    clearSoundHint();
     answers.value = [...answers.value, answerRecord];
     progress.recordAnswer(answerRecord);
     updateRecord({ answeredCount: score.value.answered, correctCount: score.value.correct });
@@ -187,6 +210,7 @@ export const useSessionStore = defineStore('session', () => {
       target: current.target,
       answer: answerRecord.answer,
       replaying: null,
+      replayingNote: null,
     };
     phase.value = 'feedback';
     giveCue(correct ? 'correct' : 'wrong');
@@ -277,6 +301,91 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   /**
+   * The page was hidden: the engine already stops its sounds, here the session stops what it had
+   * scheduled, so nothing plays or advances while the user is away.
+   */
+  function background(): void {
+    if (backgrounded) return;
+    backgrounded = true;
+    clearHintTimer();
+    const current = question.value;
+    const intro = introduction.value;
+    switch (phase.value) {
+      case 'question':
+        if (!current) break;
+        cancelPlayback();
+        resumeAction = () => replayQuestion(current);
+        break;
+      case 'feedback': {
+        cancelPlayback();
+        clearAdvanceTimer();
+        if (feedback.value) feedback.value.replaying = null;
+        // A wrong answer already waits for Continue; a correct one resumes its short delay.
+        if (feedback.value?.correct) {
+          resumeAction = () => {
+            advanceTimer = setTimeout(advance, AUTO_ADVANCE_MS);
+          };
+        }
+        break;
+      }
+      case 'earCleaner': {
+        cancelPlayback();
+        const next = (current?.index ?? -1) + 1;
+        resumeAction = () => askQuestion(next);
+        break;
+      }
+      case 'introduction':
+        if (intro && !intro.ready) {
+          cancelPlayback();
+          resumeAction = () => introduce(intro.note);
+        }
+        break;
+      default:
+        break;
+    }
+    audio.stopAll();
+  }
+
+  /** The page is visible again: replays the question that was left unanswered. */
+  function foreground(): void {
+    if (!backgrounded) return;
+    backgrounded = false;
+    const action = resumeAction;
+    resumeAction = null;
+    action?.();
+    if (hintPending && !soundHint.value) armSoundHint();
+  }
+
+  /** Invalidates pending async continuations of the current question. */
+  function cancelPlayback(): void {
+    generation += 1;
+    isPlaying.value = false;
+  }
+
+  /** Same question, same sound; reaction time restarts since the user could not hear it before. */
+  function replayQuestion(current: Question): void {
+    generation += 1;
+    question.value = { ...current, startedAt: clock() };
+    void playTracked(current.midiNotes, current.timbre, generation);
+  }
+
+  function armSoundHint(): void {
+    clearHintTimer();
+    hintTimer = setTimeout(() => (soundHint.value = true), SOUND_HINT_MS);
+  }
+
+  function clearHintTimer(): void {
+    if (hintTimer !== null) clearTimeout(hintTimer);
+    hintTimer = null;
+  }
+
+  function clearSoundHint(): void {
+    hintPending = false;
+    clearHintTimer();
+    soundHint.value = false;
+  }
+
+  /**
    * Leaves the session (the view asks for confirmation first). Answers already given stay in the
    * history; an unfinished session is saved as incomplete.
    */
@@ -307,6 +416,9 @@ export const useSessionStore = defineStore('session', () => {
     timbreUnlocks.value = [];
     badgesEarned.value = [];
     record = null;
+    resumeAction = null;
+    backgrounded = false;
+    clearSoundHint();
   }
 
   function updateRecord(changes: Partial<SessionRecord>): void {
@@ -350,16 +462,16 @@ export const useSessionStore = defineStore('session', () => {
   ): Promise<void> {
     await delay(REPLAY_DELAY_MS);
     if (gen !== generation) return;
-    const replays: { part: 'target' | 'answer'; notes: MidiNote[] }[] = [
-      { part: 'target', notes: current.midiNotes },
-      { part: 'answer', notes: picked.map((pc, i) => sameOctave(pc, current.midiNotes[i])) },
-    ];
-    for (const { part, notes } of replays) {
+    for (const step of replaySteps(current, picked)) {
       if (gen !== generation || !feedback.value) return;
-      feedback.value.replaying = part;
-      await playTracked(notes, current.timbre, gen);
+      feedback.value.replaying = step.part;
+      feedback.value.replayingNote = step.note;
+      await playTracked(step.notes, current.timbre, gen);
     }
-    if (gen === generation && feedback.value) feedback.value.replaying = null;
+    if (gen === generation && feedback.value) {
+      feedback.value.replaying = null;
+      feedback.value.replayingNote = null;
+    }
   }
 
   async function playTracked(notes: MidiNote[], timbre: Timbre, gen: number): Promise<void> {
@@ -388,17 +500,44 @@ export const useSessionStore = defineStore('session', () => {
     levelUp,
     timbreUnlocks,
     badgesEarned,
+    soundHint,
     progress: progressLabel,
     score,
     start,
     answer,
     continue: continueSession,
     beginQuestions,
+    background,
+    foreground,
     acceptLevelUp,
     declineLevelUp,
     quit,
   };
 });
+
+interface ReplayStep {
+  part: 'target' | 'answer' | 'note';
+  note: PitchClass | null;
+  notes: MidiNote[];
+}
+
+/** Spec 02, wrong feedback: what is replayed after a wrong answer, in order. */
+function replaySteps(current: Question, picked: PitchClass[]): ReplayStep[] {
+  const target: ReplayStep = { part: 'target', note: null, notes: current.midiNotes };
+  if (current.target.length === 1) {
+    const reference = current.midiNotes[0];
+    const answer = picked.map((pc) => sameOctave(pc, reference));
+    return [target, { part: 'answer', note: picked[0] ?? null, notes: answer }];
+  }
+  return [
+    target,
+    ...current.midiNotes.map((midi) => ({
+      part: 'note' as const,
+      note: pitchClassOf(midi),
+      notes: [midi],
+    })),
+  ];
+}
 
 function sameOctave(pitchClass: PitchClass, reference: MidiNote | undefined): MidiNote {
   return midiNote(pitchClass, reference === undefined ? 4 : octaveOf(reference));

@@ -44,7 +44,7 @@ Wrong (single voice):
 Wrong (polyphony):
 
 - Each button is marked: correct (selected and in the target), wrong (selected, not in the target), missed (in the target, not selected).
-- The app plays the target chord again, then each target note alone, labeled.
+- The app plays the target chord again, then each target note alone, from the lowest, as voiced in the chord, labeled.
 - Anchors of missed notes are shown.
 - "Continue" button.
 
@@ -66,7 +66,7 @@ Shown when the last question is answered:
 
 - Accuracy of the session, with the mascot's reaction.
 - Accuracy per note of the pool (colored bars), fragile notes flagged.
-- Top 3 confusions ("You heard A as G 3 times").
+- Top 3 confusions ("You heard A as G 3 times"), hidden when the session had no mix-up. A mix-up is a wrong answer where exactly one target note was missed and exactly one wrong note was picked: every single-voice miss, and chords with one wrong note. Wrong answers with several missed or several wrong notes are not counted, because which note was heard as which is ambiguous.
 - Daily goal progress and streak update ([04-gamification.md](04-gamification.md)).
 - Badges earned during the session.
 - Level-up proposal if the user qualifies ([01-learning-model.md](01-learning-model.md)).
@@ -75,5 +75,5 @@ Shown when the last question is answered:
 ## Edge cases
 
 - **Audio not ready** (samples still loading): the Start button shows a loading state; if samples fail, the session falls back to the triangle synth and a notice is shown.
-- **App backgrounded mid-question**: on return, the current question is replayed (it was not answered).
-- **iOS silent switch** can mute web audio. If the first session gets no answer within 10 s, show a hint "No sound? Check silent mode and volume."
+- **App backgrounded mid-question**: on return, the current question is replayed (it was not answered). Reaction time restarts at the replay. An interrupted ear cleaner is skipped, a correct-answer delay resumes, a wrong-answer replay is not repeated.
+- **iOS silent switch** can mute web audio. If the first session gets no answer within 10 s (time in the background not counted), show a hint "No sound? Check silent mode and volume." until the first answer.

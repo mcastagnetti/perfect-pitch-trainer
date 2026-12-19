@@ -63,7 +63,8 @@ The correct and wrong cues use short non-pitched sounds (soft click, soft thud) 
 
 - Audio context starts on the first user gesture (onboarding button or Start). `AudioEngine.unlock()` is called from that handler.
 - Samples are loaded on app start in the background; `AudioEngine.ready` resolves when loaded.
-- The engine stops all sounds when the page is hidden (`visibilitychange`).
+- The engine stops all sounds when the page is hidden (`visibilitychange`), and resumes a suspended audio context when the page is visible again.
+- If the piano samples fail to load, `ready` still resolves: the "piano" timbre is played by the triangle synth and `usingFallback` is true.
 
 ## `AudioEngine` interface (indicative)
 
@@ -71,6 +72,7 @@ The correct and wrong cues use short non-pitched sounds (soft click, soft thud) 
 interface AudioEngine {
   unlock(): Promise<void>
   ready: Promise<void>
+  usingFallback: boolean // after ready: piano samples failed, triangle synth stands in
   play(notes: MidiNote[], timbre: Timbre, durationMs?: number): Promise<void> // resolves when done
   playEarCleaner(plan: EarCleanerPlan): Promise<void> // resolves after the sound and the silence
   playCue(cue: 'correct' | 'wrong'): void

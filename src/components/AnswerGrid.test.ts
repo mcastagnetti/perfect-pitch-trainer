@@ -102,3 +102,92 @@ describe('AnswerGrid, colored buttons setting', () => {
     expect(g?.attributes('style')).toContain('var(--note-7-ink)');
   });
 });
+
+describe('AnswerGrid, multi select (polyphony)', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  const pool = [0, 6, 9, 3] as const;
+
+  function noteButton(wrapper: ReturnType<typeof mountGrid>, pc: number) {
+    return wrapper.get(`[data-pitch-class="${pc}"]`);
+  }
+
+  it('shows how many notes to find', () => {
+    const wrapper = mountGrid({ notes: [...pool], voices: 3 });
+    expect(wrapper.get('[data-test="chord-size"]').text()).toBe('3 notes');
+  });
+
+  it('toggles notes instead of answering, and validates only with exactly N selected', async () => {
+    const wrapper = mountGrid({ notes: [...pool], voices: 2 });
+    const validate = wrapper.get('[data-test="validate"]');
+    expect(validate.attributes('disabled')).toBeDefined();
+
+    await noteButton(wrapper, 9).trigger('click');
+    expect(noteButton(wrapper, 9).attributes('aria-pressed')).toBe('true');
+    expect(wrapper.emitted('answer')).toBeUndefined();
+    expect(validate.attributes('disabled')).toBeDefined();
+
+    await noteButton(wrapper, 0).trigger('click');
+    expect(validate.attributes('disabled')).toBeUndefined();
+
+    await noteButton(wrapper, 3).trigger('click');
+    expect(validate.attributes('disabled')).toBeDefined();
+    await noteButton(wrapper, 3).trigger('click');
+    expect(noteButton(wrapper, 3).attributes('aria-pressed')).toBe('false');
+
+    await validate.trigger('click');
+    expect(wrapper.emitted('answer')).toEqual([[[0, 9]]]);
+    expect(wrapper.findAll('[aria-pressed="true"]')).toHaveLength(0);
+  });
+
+  it('toggles with the shortcut keys and validates with Enter', async () => {
+    const wrapper = mountGrid({ notes: [...pool], voices: 2 });
+    press('Enter');
+    press('2');
+    press('4');
+    await nextTick();
+    expect(noteButton(wrapper, 6).attributes('aria-pressed')).toBe('true');
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    window.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(wrapper.emitted('answer')).toEqual([[[3, 6]]]);
+  });
+
+  it('ignores taps, keys and Validate while disabled', async () => {
+    const wrapper = mountGrid({ notes: [...pool], voices: 2 });
+    await noteButton(wrapper, 0).trigger('click');
+    await noteButton(wrapper, 6).trigger('click');
+    await wrapper.setProps({ disabled: true });
+    press('3');
+    press('Enter');
+    await wrapper.get('[data-test="validate"]').trigger('click');
+    expect(wrapper.emitted('answer')).toBeUndefined();
+  });
+
+  it('marks correct, wrong and missed notes', () => {
+    const wrapper = mountGrid({
+      notes: [...pool],
+      voices: 2,
+      disabled: true,
+      marks: { 0: 'correct', 6: 'wrong', 9: 'missed' },
+    });
+    expect(noteButton(wrapper, 0).classes()).toContain('answer-grid__note--correct');
+    expect(noteButton(wrapper, 6).classes()).toContain('answer-grid__note--wrong');
+    expect(noteButton(wrapper, 9).classes()).toContain('answer-grid__note--missed');
+    expect(noteButton(wrapper, 9).attributes('aria-label')).toBe('A, missed');
+  });
+
+  it('can hide its Validate row, e.g. while the session shows Continue instead', () => {
+    const wrapper = mountGrid({ notes: [...pool], voices: 2, disabled: true, actions: false });
+    expect(wrapper.find('[data-test="validate"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test="chord-size"]').exists()).toBe(false);
+  });
+
+  it('has no Validate button for single notes', () => {
+    const wrapper = mountGrid({ notes: [...pool] });
+    expect(wrapper.find('[data-test="validate"]').exists()).toBe(false);
+    expect(wrapper.find('[aria-pressed]').exists()).toBe(false);
+  });
+});

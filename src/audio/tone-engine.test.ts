@@ -3,6 +3,7 @@ import { createToneEngine } from './tone-engine';
 
 const tone = vi.hoisted(() => {
   const destination = { volume: { value: 0 } };
+  const context = { state: 'running', resume: vi.fn(() => Promise.resolve()) };
   const samplers: {
     options: Record<string, unknown>;
     triggerAttackRelease: ReturnType<typeof vi.fn>;
@@ -35,6 +36,7 @@ const tone = vi.hoisted(() => {
   }
   return {
     destination,
+    context,
     samplers,
     noiseSynths,
     polySynths,
@@ -45,6 +47,7 @@ const tone = vi.hoisted(() => {
       now: () => 10,
       gainToDb: (gain: number) => 20 * Math.log10(gain),
       getDestination: () => destination,
+      getContext: () => context,
       Sampler: vi.fn(function (options: Record<string, unknown>) {
         const sampler = chainable({ options, triggerAttackRelease: vi.fn(), releaseAll: vi.fn() });
         samplers.push(sampler);
@@ -90,6 +93,7 @@ describe('ToneEngine', () => {
     tone.noiseSynths.length = 0;
     tone.noises.length = 0;
     tone.polySynths.length = 0;
+    tone.context.state = 'running';
     vi.clearAllMocks();
   });
 
@@ -122,6 +126,43 @@ describe('ToneEngine', () => {
     expect(tone.module.loaded).toHaveBeenCalled();
   });
 
+  describe('sample loading failure', () => {
+    it('is not a fallback when the samples load', async () => {
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      expect(engine.usingFallback).toBe(false);
+    });
+
+    it('still becomes ready and plays "piano" on the triangle synth', async () => {
+      tone.module.loaded.mockRejectedValueOnce(new Error('could not load url: A2.mp3'));
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      expect(engine.usingFallback).toBe(true);
+      void engine.play([60], 'piano', 1200);
+      const triangle = tone.polySynths.find(
+        (s) => (s.options.oscillator as { type: string }).type === 'triangle',
+      )!;
+      expect(triangle.triggerAttackRelease).toHaveBeenCalledWith(['C4'], 1.2, 10, 1);
+      expect(tone.samplers[0]?.triggerAttackRelease).not.toHaveBeenCalled();
+    });
+
+    it('also uses the triangle for piano notes of the ear cleaner', async () => {
+      tone.module.loaded.mockRejectedValueOnce(new Error('offline'));
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      void engine.playEarCleaner({
+        mode: 'notes',
+        notes: [{ midi: 60, timbre: 'piano', startMs: 0, durationMs: 150 }],
+        soundMs: 150,
+        silenceMs: 400,
+      });
+      const triangle = tone.polySynths.find(
+        (s) => (s.options.oscillator as { type: string }).type === 'triangle',
+      )!;
+      expect(triangle.triggerAttackRelease).toHaveBeenCalledOnce();
+    });
+  });
+
   it('starts the audio context on unlock', async () => {
     const engine = createToneEngine({ sampleBaseUrl: '/' });
     await engine.ready;
@@ -135,12 +176,27 @@ describe('ToneEngine', () => {
     await engine.ready;
     let done = false;
     const playing = engine.play([60, 63], 'piano', 1200).then(() => (done = true));
-    expect(tone.samplers[0]?.triggerAttackRelease).toHaveBeenCalledWith(['C4', 'D#4'], 1.2, 10);
+    expect(tone.samplers[0]?.triggerAttackRelease).toHaveBeenCalledWith(
+      ['C4', 'D#4'],
+      1.2,
+      10,
+      expect.any(Number),
+    );
     await vi.advanceTimersByTimeAsync(1199);
     expect(done).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     await playing;
     expect(done).toBe(true);
+  });
+
+  it('divides each note gain so a chord is not louder than a single note', async () => {
+    const engine = createToneEngine({ sampleBaseUrl: '/' });
+    await engine.ready;
+    void engine.play([60], 'piano');
+    void engine.play([60, 64], 'piano');
+    void engine.play([60, 64, 67], 'piano');
+    const velocities = tone.samplers[0]!.triggerAttackRelease.mock.calls.map((call) => call[3]);
+    expect(velocities).toEqual([1, 1 / 2, 1 / 3]);
   });
 
   describe('synth timbres', () => {
@@ -166,7 +222,7 @@ describe('ToneEngine', () => {
           sustain: 0.7,
           release: 0.4,
         });
-        expect(synth.triggerAttackRelease).toHaveBeenCalledWith(['C4', 'E4'], 1.2, 10);
+        expect(synth.triggerAttackRelease).toHaveBeenCalledWith(['C4', 'E4'], 1.2, 10, 1 / 2);
         expect(tone.samplers[0]?.triggerAttackRelease).not.toHaveBeenCalled();
       },
     );
@@ -237,6 +293,39 @@ describe('ToneEngine', () => {
     await engine.ready;
     engine.stopAll();
     expect(tone.samplers[0]?.releaseAll).toHaveBeenCalled();
+  });
+
+  describe('page visibility', () => {
+    function setHidden(hidden: boolean) {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }
+    afterEach(() => setHidden(false));
+
+    it('stops every sound when the page is hidden', async () => {
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      void engine.playEarCleaner({ mode: 'noise', notes: [], soundMs: 1500, silenceMs: 400 });
+      setHidden(true);
+      expect(tone.samplers[0]?.releaseAll).toHaveBeenCalled();
+      expect(tone.noises[0]!.stop).toHaveBeenLastCalledWith();
+    });
+
+    it('does not stop anything when the page becomes visible again', async () => {
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      setHidden(false);
+      expect(tone.samplers[0]?.releaseAll).not.toHaveBeenCalled();
+    });
+
+    it('resumes an audio context the system suspended while hidden', async () => {
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      tone.context.state = 'interrupted';
+      setHidden(false);
+      expect(tone.context.resume).toHaveBeenCalled();
+      tone.context.state = 'running';
+    });
   });
 
   describe('ear cleaner', () => {

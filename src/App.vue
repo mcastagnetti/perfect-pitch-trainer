@@ -2,11 +2,13 @@
 import BottomNav from '@/components/BottomNav.vue';
 import UpdateBanner from '@/components/UpdateBanner.vue';
 import { useLocaleSync } from '@/composables/useLocaleSync';
+import { useSessionVisibility } from '@/composables/useSessionVisibility';
 import { useAudioStore } from '@/stores/audio';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 
 useLocaleSync();
+useSessionVisibility();
 // Keeps the volume setting applied to the engine on every screen, not only after Home.
 useAudioStore();
 

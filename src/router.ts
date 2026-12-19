@@ -3,7 +3,7 @@ import AboutView from './views/AboutView.vue';
 import BadgesView from './views/BadgesView.vue';
 import HomeView from './views/HomeView.vue';
 import OnboardingView from './views/OnboardingView.vue';
-import PlaceholderView from './views/PlaceholderView.vue';
+import ProgressView from './views/ProgressView.vue';
 import SessionView from './views/SessionView.vue';
 import SettingsView from './views/SettingsView.vue';
 import { useSettingsStore } from './stores/settings';
@@ -26,13 +26,7 @@ export function createAppRouter(
       { path: '/', name: 'home', component: HomeView },
       { path: '/welcome', name: 'onboarding', component: OnboardingView, meta: { hideNav: true } },
       { path: '/session', name: 'session', component: SessionView, meta: { hideNav: true } },
-      // #15 replaces this placeholder.
-      {
-        path: '/progress',
-        name: 'progress',
-        component: PlaceholderView,
-        meta: { titleKey: 'nav.progress' },
-      },
+      { path: '/progress', name: 'progress', component: ProgressView },
       { path: '/badges', name: 'badges', component: BadgesView },
       {
         path: '/settings',

@@ -76,6 +76,29 @@ describe('HomeView', () => {
     expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
   });
 
+  it('shows no notice when the samples load', async () => {
+    const { wrapper } = await mountWithApp(HomeView);
+    await flushPromises();
+    expect(wrapper.find('[data-test="audio-fallback"]').exists()).toBe(false);
+  });
+
+  it.each([
+    ['en', en],
+    ['fr', fr],
+  ] as const)(
+    'lets the user start on the synth fallback with a notice in %s',
+    async (locale, messages) => {
+      const { wrapper } = await mountWithApp(HomeView, {
+        locale,
+        services: createTestServices({ audioOptions: { usingFallback: true } }),
+      });
+      await flushPromises();
+      expect(wrapper.get('[data-test="audio-fallback"]').text()).toBe(messages.audio.fallback);
+      expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+      expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    },
+  );
+
   it.each([
     ['en', en],
     ['fr', fr],

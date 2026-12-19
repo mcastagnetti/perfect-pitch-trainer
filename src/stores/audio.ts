@@ -11,9 +11,14 @@ export const useAudioStore = defineStore('audio', () => {
   const { audio } = useServices();
   const settings = useSettingsStore();
   const status = ref<AudioStatus>('loading');
+  /** True when the piano samples failed and a synth stands in (spec 02 edge cases). */
+  const fallback = ref(false);
 
   audio.ready.then(
-    () => (status.value = 'ready'),
+    () => {
+      fallback.value = audio.usingFallback;
+      status.value = 'ready';
+    },
     () => (status.value = 'error'),
   );
 
@@ -37,5 +42,5 @@ export const useAudioStore = defineStore('audio', () => {
     await audio.play([midiNote(pitchClass, 4)], 'piano');
   }
 
-  return { status, unlock, previewNote };
+  return { status, fallback, unlock, previewNote };
 });

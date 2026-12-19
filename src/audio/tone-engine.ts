@@ -46,7 +46,7 @@ const SYNTH_VOLUME_DB: Record<SynthTimbre, number> = {
 
 /** The part of Sampler and PolySynth the engine uses. */
 interface Instrument {
-  triggerAttackRelease(notes: string[], duration: number, time: number): unknown;
+  triggerAttackRelease(notes: string[], duration: number, time: number, velocity?: number): unknown;
   releaseAll(): unknown;
 }
 
@@ -70,6 +70,8 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
   const lastCueTime: Record<FeedbackCue, number> = { correct: -Infinity, wrong: -Infinity };
   let noiseStart = -Infinity;
   let noiseEnd = -Infinity;
+  let usingFallback = false;
+  let samplesFailed = false;
 
   const ready = (async () => {
     const tone = await import('tone');
@@ -77,10 +79,12 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
       urls: PIANO_SAMPLES,
       baseUrl: sampleBaseUrl,
       release: 1,
+      onerror: () => (samplesFailed = true),
     }).toDestination();
+    const synths = createSynths(tone);
     loaded = {
       tone,
-      instruments: { piano, ...createSynths(tone) },
+      instruments: { piano, ...synths },
       cues: createCues(tone),
       cleanerNoise: new tone.Noise({
         type: 'pink',
@@ -90,8 +94,35 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
       }).toDestination(),
     };
     applyVolume(loaded, volume);
-    await tone.loaded();
+    try {
+      await tone.loaded();
+    } catch {
+      samplesFailed = true;
+    }
+    if (samplesFailed) {
+      // A partial sampler would leave holes in the keyboard: use the triangle for the whole piano.
+      loaded.instruments.piano = synths.triangle;
+      usingFallback = true;
+    }
   })();
+
+  // The page going to the background ends every sound (spec 03). On return iOS may leave the
+  // context suspended or interrupted.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAll();
+    else if (loaded && loaded.tone.getContext().state !== 'running') {
+      loaded.tone
+        .getContext()
+        .resume()
+        .catch(() => undefined);
+    }
+  });
+
+  function stopAll(): void {
+    if (!loaded) return;
+    for (const instrument of Object.values(loaded.instruments)) instrument.releaseAll();
+    if (noiseEnd > loaded.tone.now()) loaded.cleanerNoise.stop();
+  }
 
   function requireLoaded(): Loaded {
     if (!loaded) throw new Error('Audio engine is not ready');
@@ -101,6 +132,10 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
   return {
     ready,
 
+    get usingFallback() {
+      return usingFallback;
+    },
+
     unlock() {
       requestPlaybackSession();
       // Tone.start() must run in the same task as the gesture, so avoid awaiting first when possible.
@@ -109,10 +144,13 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
 
     play(notes: readonly MidiNote[], timbre: Timbre, durationMs = TARGET_DURATION_MS) {
       const { tone, instruments } = requireLoaded();
+      // Linear gain per note: a chord never sounds louder than a single note (spec 03).
+      const velocity = 1 / Math.max(notes.length, 1);
       instruments[timbre].triggerAttackRelease(
         notes.map(midiToScientific),
         durationMs / 1000,
         tone.now(),
+        velocity,
       );
       return new Promise((resolve) => setTimeout(resolve, durationMs));
     },
@@ -149,11 +187,7 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
       if (loaded) applyVolume(loaded, volume);
     },
 
-    stopAll() {
-      if (!loaded) return;
-      for (const instrument of Object.values(loaded.instruments)) instrument.releaseAll();
-      if (noiseEnd > loaded.tone.now()) loaded.cleanerNoise.stop();
-    },
+    stopAll,
   };
 }
 
