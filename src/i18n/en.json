@@ -319,5 +319,92 @@
     "triangle": "Triangle",
     "sawtooth": "Sawtooth",
     "sine": "Sine"
+  },
+  "badges": {
+    "title": "Badges",
+    "progress": "{earned} of {total} earned",
+    "earnedOn": "Earned on {date}",
+    "locked": "Not earned yet",
+    "earned": "Earned",
+    "summaryTitle": "New badge: {name}",
+    "listAria": "All badges",
+    "items": {
+      "first-session": {
+        "name": "First steps",
+        "condition": "Complete a first session"
+      },
+      "first-perfect": {
+        "name": "Perfect ear",
+        "condition": "100 % on a session of at least 20 questions"
+      },
+      "note-3": {
+        "name": "Trio",
+        "condition": "Master 3 single-voice notes"
+      },
+      "note-6": {
+        "name": "Half way",
+        "condition": "Master 6 single-voice notes"
+      },
+      "note-9": {
+        "name": "Almost there",
+        "condition": "Master 9 single-voice notes"
+      },
+      "note-12": {
+        "name": "Full circle",
+        "condition": "Master all 12 single-voice notes"
+      },
+      "poly-2": {
+        "name": "Two at once",
+        "condition": "Reach 2 voices"
+      },
+      "poly-2-full": {
+        "name": "Harmonist",
+        "condition": "Master all 12 notes at 2 voices"
+      },
+      "poly-3": {
+        "name": "Triads",
+        "condition": "Reach 3 voices"
+      },
+      "poly-3-full": {
+        "name": "Chord master",
+        "condition": "Master all 12 notes at 3 voices"
+      },
+      "streak-7": {
+        "name": "One week",
+        "condition": "Reach a 7-day streak"
+      },
+      "streak-30": {
+        "name": "One month",
+        "condition": "Reach a 30-day streak"
+      },
+      "streak-100": {
+        "name": "Hundred days",
+        "condition": "Reach a 100-day streak"
+      },
+      "goal-7": {
+        "name": "Dedicated",
+        "condition": "Reach your daily goal 7 days in a row"
+      },
+      "timbre-triangle": {
+        "name": "New sound",
+        "condition": "Unlock the triangle sound"
+      },
+      "timbre-sawtooth": {
+        "name": "Buzzing",
+        "condition": "Unlock the sawtooth sound"
+      },
+      "timbre-sine": {
+        "name": "Pure tone",
+        "condition": "Unlock the sine sound"
+      },
+      "anchors-3": {
+        "name": "Memory palace",
+        "condition": "Write anchors for 3 notes"
+      },
+      "comeback": {
+        "name": "Comeback",
+        "condition": "Make a fragile note solid again"
+      }
+    }
   }
 }

@@ -1,4 +1,6 @@
 import App from '@/App.vue';
+import { initialGamificationState } from '@/core/gamification/state';
+import { createInMemoryRepositories } from '@/storage/in-memory';
 import { pitchClassOf, type PitchClass } from '@/core/music/pitch';
 import { AUTO_ADVANCE_MS } from '@/stores/session';
 import { useSettingsStore } from '@/stores/settings';
@@ -17,8 +19,20 @@ function noteButton(wrapper: VueWrapper, pc: PitchClass) {
   return wrapper.get(`[data-pitch-class="${pc}"]`);
 }
 
+/** Badges are announced on the summary: seed the first one so the mascot reacts to accuracy. */
+function servicesWithFirstBadge(): TestServices {
+  return createTestServices({
+    repositories: createInMemoryRepositories({
+      gamification: {
+        ...initialGamificationState(),
+        badges: [{ id: 'first-session', earnedAt: '2026-01-01T00:00:00.000Z' }],
+      },
+    }),
+  });
+}
+
 async function startSession(sessionLength: number) {
-  const mounted = await mountWithApp(App);
+  const mounted = await mountWithApp(App, { services: servicesWithFirstBadge() });
   useSettingsStore().sessionLength = sessionLength;
   await flushPromises();
   await mounted.wrapper.get('button').trigger('click');

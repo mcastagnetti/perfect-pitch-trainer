@@ -1,3 +1,9 @@
+import {
+  anchorCount,
+  consecutiveGoalDays,
+  newBadges,
+  type BadgeId,
+} from '@/core/gamification/badges';
 import { localDay, type Day } from '@/core/gamification/days';
 import { initialGamificationState, type GamificationState } from '@/core/gamification/state';
 import { checkMissedDays, countDay, type StreakNotice } from '@/core/gamification/streak';
@@ -8,6 +14,7 @@ import { TIMBRES, type Timbre } from '@/core/music/timbre';
 import { useServices } from '@/services';
 import { defineStore } from 'pinia';
 import { computed, reactive, ref, toRefs, watch } from 'vue';
+import { useProgressStore } from './progress';
 import { useSettingsStore } from './settings';
 import { reportStorageError } from './storage-errors';
 
@@ -25,6 +32,14 @@ export interface SessionOutcome {
   jokerEarned: boolean;
   /** A joker spent or a streak lost while settling missed days. */
   notice: StreakNotice | null;
+}
+
+/** What a badge evaluation knows beyond the stores' state. */
+export interface BadgeEvaluation {
+  /** The session that just completed. */
+  session?: { answered: number; correct: number; day: Day };
+  /** A fragile note stopped being fragile during that session. */
+  recovered?: boolean;
 }
 
 /**
@@ -112,6 +127,36 @@ export const useGamificationStore = defineStore('gamification', () => {
     return added;
   }
 
+  /**
+   * Earns the badges whose condition now holds (spec 04), each once, dated by the clock, and
+   * returns the new ones in catalog order. Reads progress and settings, so call it right after
+   * the change that may earn something (session end, level-up) or silently on load.
+   */
+  function evaluateBadges({ session, recovered = false }: BadgeEvaluation = {}): BadgeId[] {
+    const progress = useProgressStore();
+    const counts = completedByDay.value;
+    const fresh = newBadges(
+      {
+        stage: progress.stage,
+        noteOrder: progress.noteOrder,
+        history: progress.history,
+        completedSessions: Object.values(counts).reduce((sum, n) => sum + n, 0),
+        session: session ?? null,
+        streak: state.streak,
+        goalStreak: consecutiveGoalDays(counts, dailyGoal.value, session?.day ?? today.value),
+        unlockedTimbres: state.unlockedTimbres,
+        anchorCount: anchorCount(settings.anchors),
+        recovered,
+      },
+      state.badges,
+    );
+    if (fresh.length > 0) {
+      const earnedAt = new Date(clock()).toISOString();
+      state.badges = [...state.badges, ...fresh.map((id) => ({ id, earnedAt }))];
+    }
+    return fresh;
+  }
+
   function currentDay(): Day {
     return localDay(new Date(clock()));
   }
@@ -130,5 +175,6 @@ export const useGamificationStore = defineStore('gamification', () => {
     dismissNotice,
     recordCompletedSession,
     unlockTimbres,
+    evaluateBadges,
   };
 });

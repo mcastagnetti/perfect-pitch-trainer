@@ -2,6 +2,7 @@ import type { FeedbackCue } from '@/audio/engine';
 import { planEarCleaner } from '@/core/music/ear-cleaner';
 import { localDay } from '@/core/gamification/days';
 import { isCorrectAnswer, scoreAnswers, type AnswerRecord } from '@/core/learning/answer';
+import { recoveredNotes } from '@/core/gamification/badges';
 import { addedNote, introductionNotes, nextStage } from '@/core/learning/level-up';
 import type { SessionRecord } from '@/core/learning/session';
 import type { Stage } from '@/core/learning/stage';
@@ -9,6 +10,7 @@ import { pickTarget } from '@/core/learning/target';
 import { pickTimbre, timbrePool } from '@/core/learning/timbres';
 import { voiceTarget } from '@/core/learning/voicing';
 import { midiNote, octaveOf, type MidiNote, type PitchClass } from '@/core/music/pitch';
+import type { BadgeId } from '@/core/gamification/badges';
 import type { Timbre } from '@/core/music/timbre';
 import { useServices } from '@/services';
 import { defineStore } from 'pinia';
@@ -87,6 +89,8 @@ export const useSessionStore = defineStore('session', () => {
   const levelUp = ref<LevelUpProposal | null>(null);
   /** Timbres unlocked by accepting this session's level-up, for the summary. */
   const timbreUnlocks = ref<Timbre[]>([]);
+  /** Badges earned by this session or by accepting its level-up, in order, for the summary. */
+  const badgesEarned = ref<BadgeId[]>([]);
 
   // Bumped on every question change so stale async continuations do nothing.
   let generation = 0;
@@ -205,13 +209,26 @@ export const useSessionStore = defineStore('session', () => {
       generation += 1;
       question.value = null;
       isPlaying.value = false;
-      if (record) gamification.recordCompletedSession(record.day);
+      if (record) {
+        gamification.recordCompletedSession(record.day);
+        badgesEarned.value = gamification.evaluateBadges({
+          session: { ...score.value, day: record.day },
+          recovered: recoveredFragile(),
+        });
+      }
       phase.value = 'finished';
       proposeLevelUp();
       void completeRecord();
       return;
     }
     void playEarCleaner(next);
+  }
+
+  /** Whether this session's answers lifted a note out of the fragile list (badge `comeback`). */
+  function recoveredFragile(): boolean {
+    const ids = new Set(answers.value.map((a) => a.id));
+    const before = progress.history.filter((a) => !ids.has(a.id));
+    return recoveredNotes(progress.stage, before, progress.history).length > 0;
   }
 
   /** The question timbre pool: cleaner notes must not sound like a different instrument set. */
@@ -250,6 +267,7 @@ export const useSessionStore = defineStore('session', () => {
     levelUp.value = null;
     progress.acceptLevelUp();
     timbreUnlocks.value = gamification.unlockTimbres(progress.stage, progress.noteOrder);
+    badgesEarned.value = [...badgesEarned.value, ...gamification.evaluateBadges()];
   }
 
   function declineLevelUp(): void {
@@ -287,6 +305,7 @@ export const useSessionStore = defineStore('session', () => {
     introduction.value = null;
     levelUp.value = null;
     timbreUnlocks.value = [];
+    badgesEarned.value = [];
     record = null;
   }
 
@@ -368,6 +387,7 @@ export const useSessionStore = defineStore('session', () => {
     introduction,
     levelUp,
     timbreUnlocks,
+    badgesEarned,
     progress: progressLabel,
     score,
     start,

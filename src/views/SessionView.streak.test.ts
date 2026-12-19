@@ -12,7 +12,12 @@ import en from '../i18n/en.json';
 
 async function openHome(state: Partial<GamificationState> = {}, dailyGoal = 3) {
   const repositories = createInMemoryRepositories({
-    gamification: { ...initialGamificationState(), ...state },
+    gamification: {
+      ...initialGamificationState(),
+      // The first badge would take over the mascot's reaction.
+      badges: [{ id: 'first-session', earnedAt: '2026-01-01T00:00:00.000Z' }],
+      ...state,
+    },
   });
   const mounted = await mountWithApp(App, { services: createTestServices({ repositories }) });
   const settings = useSettingsStore();
@@ -78,7 +83,16 @@ describe('session summary: daily goal and streak', () => {
   });
 
   it('says when a joker saved the streak and when a joker is earned', async () => {
-    const mounted = await openHome({ streak: 6, lastCountedDay: '2026-06-11', jokers: 1 });
+    const mounted = await openHome({
+      streak: 6,
+      lastCountedDay: '2026-06-11',
+      jokers: 1,
+      // Reaching 7 days would otherwise earn a badge, which the mascot celebrates first.
+      badges: [
+        { id: 'first-session', earnedAt: '2026-01-01T00:00:00.000Z' },
+        { id: 'streak-7', earnedAt: '2026-01-01T00:00:00.000Z' },
+      ],
+    });
     // The app stayed open overnight and the 12th was missed.
     vi.setSystemTime(new Date(2026, 5, 13, 9, 0));
     await playOneQuestionSession(mounted);

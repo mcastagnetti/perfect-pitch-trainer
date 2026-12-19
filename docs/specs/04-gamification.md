@@ -75,6 +75,16 @@ Earned once, stored with their date. Shown on a Badges screen and announced on t
 | `anchors-3` | Memory palace | Anchors written for 3 notes |
 | `comeback` | Comeback | A fragile note is no longer fragile |
 
+Evaluation rules:
+
+- Badges are checked when a session completes, when a level-up is accepted (mastered notes, voices and timbres change then) and silently on app open, so progress saved before a badge existed is credited without an announcement. A quit session earns nothing. Anchors, written in Settings, count at the next session end.
+- Mastered notes and voices are read from the current stage ([01-learning-model.md](01-learning-model.md)). `poly-3-full` is the exception: stage `(3, 12)` has no level-up to accept, so it is earned there once the level-up criterion is met.
+- `first-perfect`: every answer of a completed session is right and the session has at least 20 answered questions.
+- `streak-*`: the streak value after the session, a streak lost later does not remove the badge.
+- `goal-7`: the daily goal was reached on each of the last 7 days, today or the session day included. Past days are compared with the current goal setting.
+- `comeback`: the session's answers moved a note from fragile to not fragile.
+- The summary lists the badges earned by the session (and by accepting its level-up) with the celebrating mascot. The mascot priority on the summary is level-up, badge, daily goal, joker saved, then accuracy.
+
 ## Mascot
 
 A simple SVG character (a tuning fork with a face, final design open) with 4 expressions:

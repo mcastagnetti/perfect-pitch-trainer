@@ -27,7 +27,15 @@ export function qualifies(
   order: readonly PitchClass[],
   history: readonly AnswerRecord[],
 ): boolean {
-  if (!nextStage(stage)) return false;
+  return nextStage(stage) !== null && meetsCriterion(stage, order, history);
+}
+
+/** The three rules of the criterion, whether or not a next stage exists. */
+export function meetsCriterion(
+  stage: Stage,
+  order: readonly PitchClass[],
+  history: readonly AnswerRecord[],
+): boolean {
   const atStage = answersAtStage(stage, history);
   if (atStage.length < ANSWER_WINDOW) return false;
   const lastAnswers = atStage.slice(-ANSWER_WINDOW);

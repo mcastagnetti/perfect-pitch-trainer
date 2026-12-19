@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import MascotBubble from '@/components/MascotBubble.vue';
 import SessionNoteAccuracy from '@/components/SessionNoteAccuracy.vue';
+import SummaryBadges from '@/components/badges/SummaryBadges.vue';
 import TimbreUnlockNotice from '@/components/TimbreUnlockNotice.vue';
 import SummaryStreak from '@/components/gamification/SummaryStreak.vue';
 import { useMascot } from '@/composables/useMascot';
 import { summarySituation, type MascotSituation } from '@/core/mascot/mascot';
 import type { Score } from '@/core/learning/answer';
 import { useGamificationStore } from '@/stores/gamification';
-import { computed, onMounted } from 'vue';
+import { useSessionStore } from '@/stores/session';
+import { computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{ score: Score }>();
@@ -17,10 +19,20 @@ const { t, locale } = useI18n();
 
 const mascot = useMascot();
 const gamification = useGamificationStore();
+const session = useSessionStore();
 onMounted(() => mascot.react(situation()));
+// Accepting the level-up can earn badges after the summary is shown.
+watch(
+  () => session.badgesEarned.length,
+  (count, before) => {
+    if (count > before) mascot.react('badge');
+  },
+);
 
-/** Celebrations (spec 04) take over from the accuracy reaction. */
+/** Celebrations (spec 04) take over from the accuracy reaction, level-up first. */
 function situation(): MascotSituation {
+  if (session.levelUp) return 'levelUp';
+  if (session.badgesEarned.length > 0) return 'badge';
   const outcome = gamification.lastSession;
   if (outcome?.goalJustReached) return 'dailyGoal';
   if (outcome?.notice?.kind === 'jokerSaved') return 'jokerSaved';
@@ -48,6 +60,7 @@ const accuracy = computed(() =>
       }}</span>
     </div>
     <TimbreUnlockNotice />
+    <SummaryBadges />
     <SessionNoteAccuracy />
     <SummaryStreak />
     <div class="summary__actions">

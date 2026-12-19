@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory, type RouterHistory } from 'vue-router';
 import AboutView from './views/AboutView.vue';
+import BadgesView from './views/BadgesView.vue';
 import HomeView from './views/HomeView.vue';
 import OnboardingView from './views/OnboardingView.vue';
 import PlaceholderView from './views/PlaceholderView.vue';
@@ -25,19 +26,14 @@ export function createAppRouter(
       { path: '/', name: 'home', component: HomeView },
       { path: '/welcome', name: 'onboarding', component: OnboardingView, meta: { hideNav: true } },
       { path: '/session', name: 'session', component: SessionView, meta: { hideNav: true } },
-      // #15 and #14 replace these placeholders.
+      // #15 replaces this placeholder.
       {
         path: '/progress',
         name: 'progress',
         component: PlaceholderView,
         meta: { titleKey: 'nav.progress' },
       },
-      {
-        path: '/badges',
-        name: 'badges',
-        component: PlaceholderView,
-        meta: { titleKey: 'nav.badges' },
-      },
+      { path: '/badges', name: 'badges', component: BadgesView },
       {
         path: '/settings',
         children: [

@@ -319,5 +319,92 @@
     "triangle": "Triangle",
     "sawtooth": "Dent de scie",
     "sine": "Sinus"
+  },
+  "badges": {
+    "title": "Badges",
+    "progress": "{earned} sur {total} obtenus",
+    "earnedOn": "Obtenu le {date}",
+    "locked": "Pas encore obtenu",
+    "earned": "Obtenu",
+    "summaryTitle": "Nouveau badge : {name}",
+    "listAria": "Tous les badges",
+    "items": {
+      "first-session": {
+        "name": "Premiers pas",
+        "condition": "Terminer une première session"
+      },
+      "first-perfect": {
+        "name": "Oreille parfaite",
+        "condition": "100 % sur une session d’au moins 20 questions"
+      },
+      "note-3": {
+        "name": "Trio",
+        "condition": "Maîtriser 3 notes à une voix"
+      },
+      "note-6": {
+        "name": "À mi-chemin",
+        "condition": "Maîtriser 6 notes à une voix"
+      },
+      "note-9": {
+        "name": "Presque là",
+        "condition": "Maîtriser 9 notes à une voix"
+      },
+      "note-12": {
+        "name": "Cercle complet",
+        "condition": "Maîtriser les 12 notes à une voix"
+      },
+      "poly-2": {
+        "name": "Deux à la fois",
+        "condition": "Atteindre 2 voix"
+      },
+      "poly-2-full": {
+        "name": "Harmoniste",
+        "condition": "Maîtriser les 12 notes à 2 voix"
+      },
+      "poly-3": {
+        "name": "Triades",
+        "condition": "Atteindre 3 voix"
+      },
+      "poly-3-full": {
+        "name": "Maître des accords",
+        "condition": "Maîtriser les 12 notes à 3 voix"
+      },
+      "streak-7": {
+        "name": "Une semaine",
+        "condition": "Atteindre une série de 7 jours"
+      },
+      "streak-30": {
+        "name": "Un mois",
+        "condition": "Atteindre une série de 30 jours"
+      },
+      "streak-100": {
+        "name": "Cent jours",
+        "condition": "Atteindre une série de 100 jours"
+      },
+      "goal-7": {
+        "name": "Assidu",
+        "condition": "Atteindre son objectif du jour 7 jours de suite"
+      },
+      "timbre-triangle": {
+        "name": "Nouveau son",
+        "condition": "Débloquer le son triangle"
+      },
+      "timbre-sawtooth": {
+        "name": "Bourdonnant",
+        "condition": "Débloquer le son dent de scie"
+      },
+      "timbre-sine": {
+        "name": "Son pur",
+        "condition": "Débloquer le son sinus"
+      },
+      "anchors-3": {
+        "name": "Palais de mémoire",
+        "condition": "Écrire des ancres pour 3 notes"
+      },
+      "comeback": {
+        "name": "Retour en force",
+        "condition": "Reconsolider une note fragile"
+      }
+    }
   }
 }

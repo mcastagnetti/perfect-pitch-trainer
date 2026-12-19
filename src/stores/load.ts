@@ -15,6 +15,7 @@ export async function loadPersistedStores(pinia: Pinia): Promise<void> {
     reportStorageError,
   );
   gamification.refresh();
-  // Catches up states saved before unlocks existed or imported from a backup; not announced.
+  // Catches up states saved before unlocks and badges existed or imported from a backup; not announced.
   gamification.unlockTimbres(progress.stage, progress.noteOrder);
+  gamification.evaluateBadges();
 }
