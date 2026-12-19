@@ -25,6 +25,8 @@ const PIANO_SAMPLES: Record<string, string> = {
 };
 
 const DEFAULT_VOLUME = 0.8;
+/** A stalled sample download must not keep Start disabled: past this, the triangle stands in (spec 03). */
+export const SAMPLE_LOAD_TIMEOUT_MS = 15_000;
 /** Fades keep the noise from clicking in and out. */
 const NOISE_FADE_S = 0.15;
 /** Pink noise is much louder than a piano note at the same gain. */
@@ -96,13 +98,10 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
       }).toDestination(),
     };
     applyVolume(loaded, volume);
-    try {
-      await tone.loaded();
-    } catch {
-      samplesFailed = true;
-    }
+    if (!(await samplesLoadedInTime(tone))) samplesFailed = true;
     if (samplesFailed) {
-      // A partial sampler would leave holes in the keyboard: use the triangle for the whole piano.
+      // A partial or late sampler would leave holes in the keyboard: the triangle plays the whole
+      // piano for the rest of this run.
       loaded.instruments.piano = synths.triangle;
       usingFallback = true;
     }
@@ -202,6 +201,23 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
 
     stopAll,
   };
+}
+
+/** False when loading fails or takes longer than `SAMPLE_LOAD_TIMEOUT_MS`. */
+async function samplesLoadedInTime(tone: ToneModule): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<false>((resolve) => {
+    timer = setTimeout(() => resolve(false), SAMPLE_LOAD_TIMEOUT_MS);
+  });
+  const loading = tone.loaded().then(
+    () => true,
+    () => false,
+  );
+  try {
+    return await Promise.race([loading, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function applyVolume({ tone }: Loaded, volume: number): void {

@@ -146,6 +146,29 @@ describe('ToneEngine', () => {
       expect(tone.samplers[0]?.triggerAttackRelease).not.toHaveBeenCalled();
     });
 
+    it('falls back to the triangle when the samples are still loading after 15 s', async () => {
+      vi.useFakeTimers();
+      let finishLoading = () => {};
+      tone.module.loaded.mockReturnValueOnce(new Promise<void>((r) => (finishLoading = r)));
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      let ready = false;
+      void engine.ready.then(() => (ready = true));
+      // Tone is imported lazily: let the import settle without moving the fake clock.
+      while (tone.module.loaded.mock.calls.length === 0) await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(14_999);
+      expect(ready).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(ready).toBe(true);
+      expect(engine.usingFallback).toBe(true);
+
+      // Samples arriving late do not switch back during this run.
+      finishLoading();
+      await vi.advanceTimersByTimeAsync(0);
+      void engine.play([60], 'piano', 1200);
+      expect(engine.usingFallback).toBe(true);
+      expect(tone.samplers[0]?.triggerAttackRelease).not.toHaveBeenCalled();
+    });
+
     it('also uses the triangle for piano notes of the ear cleaner', async () => {
       tone.module.loaded.mockRejectedValueOnce(new Error('offline'));
       const engine = createToneEngine({ sampleBaseUrl: '/' });
