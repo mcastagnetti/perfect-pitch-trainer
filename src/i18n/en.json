@@ -35,5 +35,69 @@
     "detail": "{correct} correct out of {answered}",
     "again": "Another session",
     "home": "Home"
+  },
+  "mascot": {
+    "greeting": {
+      "0": "Hi! Ready to tune your ears?",
+      "1": "Welcome back! A few notes today?",
+      "2": "Hello! Let's listen together.",
+      "3": "Good to see you! Shall we start?"
+    },
+    "listening": {
+      "0": "Listen closely…",
+      "1": "What do you hear?",
+      "2": "Take your time."
+    },
+    "correct": {
+      "0": "Great ear!",
+      "1": "Spot on!",
+      "2": "Yes, that's it!",
+      "3": "Nice one!",
+      "4": "You nailed it!"
+    },
+    "wrong": {
+      "0": "Listen to the difference.",
+      "1": "Every mistake trains your ear.",
+      "2": "Let's hear it once more.",
+      "3": "No worries, you'll know it soon.",
+      "4": "That's how ears learn."
+    },
+    "sessionGood": {
+      "0": "What a session! Your ear is getting sharp.",
+      "1": "Excellent work today!",
+      "2": "You can be proud of that one.",
+      "3": "Your ear is in great shape."
+    },
+    "sessionLow": {
+      "0": "Tough session, but your ear learned something.",
+      "1": "Every session counts. See you next time!",
+      "2": "Slow and steady wins. Well done for showing up.",
+      "3": "Rest your ears, then come back stronger."
+    },
+    "streakLost": {
+      "0": "Your streak paused, but a new one starts today.",
+      "1": "Fresh start! Every streak begins with one day.",
+      "2": "No problem, let's build it back together."
+    },
+    "levelUp": {
+      "0": "Level up! A new note joins the party.",
+      "1": "You unlocked a new note!",
+      "2": "Your ear just leveled up!"
+    },
+    "badge": {
+      "0": "A new badge! You earned it.",
+      "1": "Look at that shiny badge!",
+      "2": "Badge unlocked, congratulations!"
+    },
+    "dailyGoal": {
+      "0": "Daily goal reached!",
+      "1": "Goal done for today, bravo!",
+      "2": "You hit today's goal. Fantastic!"
+    },
+    "jokerSaved": {
+      "0": "A joker saved your streak!",
+      "1": "Phew, your streak is safe thanks to a joker.",
+      "2": "Joker to the rescue!"
+    }
   }
 }

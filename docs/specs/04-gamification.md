@@ -81,4 +81,4 @@ A simple SVG character (a tuning fork with a face, final design open) with 4 exp
 | Encouraging | Wrong answer, session under 80 %, streak lost |
 | Celebrating | Level-up, badge, daily goal reached, joker saving the streak |
 
-Short CSS animations (bounce, wiggle). The mascot never mocks the user. Messages are drawn from a small pool per situation, in both languages.
+While a sound plays in a session, the mascot shows a listening state (sound waves, vibrating fork) on top of its expression. Short CSS animations (bounce, wiggle), disabled with `prefers-reduced-motion`. The mascot never mocks the user. Messages are drawn from a small pool per situation, in both languages.

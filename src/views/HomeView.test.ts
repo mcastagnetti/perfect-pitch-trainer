@@ -34,4 +34,16 @@ describe('HomeView', () => {
     await flushPromises();
     expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
   });
+
+  it.each([
+    ['en', en],
+    ['fr', fr],
+  ] as const)('greets with the idle mascot in %s', async (locale, messages) => {
+    const { wrapper } = await mountWithApp(HomeView, { locale });
+    await flushPromises();
+    expect(wrapper.get('svg').attributes('data-expression')).toBe('idle');
+    expect(Object.values(messages.mascot.greeting)).toContain(
+      wrapper.get('[data-test="mascot-message"]').text(),
+    );
+  });
 });

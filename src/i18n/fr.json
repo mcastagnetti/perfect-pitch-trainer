@@ -35,5 +35,69 @@
     "detail": "{correct} bonnes réponses sur {answered}",
     "again": "Nouvelle session",
     "home": "Accueil"
+  },
+  "mascot": {
+    "greeting": {
+      "0": "Salut ! Prêt à accorder tes oreilles ?",
+      "1": "Content de te revoir ! Quelques notes aujourd'hui ?",
+      "2": "Coucou ! On écoute ensemble ?",
+      "3": "Ravi de te voir ! On commence ?"
+    },
+    "listening": {
+      "0": "Écoute bien…",
+      "1": "Qu'est-ce que tu entends ?",
+      "2": "Prends ton temps."
+    },
+    "correct": {
+      "0": "Belle oreille !",
+      "1": "En plein dans le mille !",
+      "2": "Oui, c'est ça !",
+      "3": "Bien joué !",
+      "4": "Tu l'as eue !"
+    },
+    "wrong": {
+      "0": "Écoute bien la différence.",
+      "1": "Chaque erreur entraîne ton oreille.",
+      "2": "Réécoutons-la une fois.",
+      "3": "Pas de souci, tu la reconnaîtras bientôt.",
+      "4": "C'est comme ça que l'oreille apprend."
+    },
+    "sessionGood": {
+      "0": "Quelle session ! Ton oreille s'affûte.",
+      "1": "Excellent travail aujourd'hui !",
+      "2": "Tu peux être fier de celle-ci.",
+      "3": "Ton oreille est en pleine forme."
+    },
+    "sessionLow": {
+      "0": "Session difficile, mais ton oreille a appris quelque chose.",
+      "1": "Chaque session compte. À la prochaine !",
+      "2": "Doucement mais sûrement. Bravo d'être venu.",
+      "3": "Repose tes oreilles, puis reviens plus fort."
+    },
+    "streakLost": {
+      "0": "Ta série s'est arrêtée, mais une nouvelle commence aujourd'hui.",
+      "1": "Nouveau départ ! Toute série commence par un jour.",
+      "2": "Pas de souci, on la reconstruit ensemble."
+    },
+    "levelUp": {
+      "0": "Niveau supérieur ! Une nouvelle note rejoint la fête.",
+      "1": "Tu as débloqué une nouvelle note !",
+      "2": "Ton oreille vient de monter de niveau !"
+    },
+    "badge": {
+      "0": "Un nouveau badge ! Tu l'as mérité.",
+      "1": "Regarde ce beau badge !",
+      "2": "Badge débloqué, félicitations !"
+    },
+    "dailyGoal": {
+      "0": "Objectif du jour atteint !",
+      "1": "Objectif du jour accompli, bravo !",
+      "2": "Tu as atteint l'objectif du jour. Fantastique !"
+    },
+    "jokerSaved": {
+      "0": "Un joker a sauvé ta série !",
+      "1": "Ouf, ta série est sauve grâce à un joker.",
+      "2": "Le joker à la rescousse !"
+    }
   }
 }
