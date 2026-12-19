@@ -1,3 +1,4 @@
+import type { EarCleanerPlan } from '@/core/music/ear-cleaner';
 import type { MidiNote } from '@/core/music/pitch';
 import type { Timbre } from '@/core/music/timbre';
 import { TARGET_DURATION_MS, type AudioEngine, type FeedbackCue } from './engine';
@@ -5,11 +6,13 @@ import { TARGET_DURATION_MS, type AudioEngine, type FeedbackCue } from './engine
 export type AudioCall =
   | { type: 'unlock' }
   | { type: 'play'; notes: MidiNote[]; timbre: Timbre; durationMs: number }
+  | { type: 'earCleaner'; plan: EarCleanerPlan }
   | { type: 'cue'; cue: FeedbackCue }
   | { type: 'volume'; volume: number }
   | { type: 'stopAll' };
 
 export type PlayCall = Extract<AudioCall, { type: 'play' }>;
+export type EarCleanerCall = Extract<AudioCall, { type: 'earCleaner' }>;
 
 export interface FakeAudioEngineOptions {
   /** Keep `play()` pending until `finishPlayback()`. Default: plays resolve on the next microtask. */
@@ -38,6 +41,10 @@ export class FakeAudioEngine implements AudioEngine {
     return this.calls.flatMap((c) => (c.type === 'cue' ? [c.cue] : []));
   }
 
+  get earCleaners(): EarCleanerCall[] {
+    return this.calls.filter((c): c is EarCleanerCall => c.type === 'earCleaner');
+  }
+
   lastPlay(): PlayCall | undefined {
     return this.plays.at(-1);
   }
@@ -53,11 +60,17 @@ export class FakeAudioEngine implements AudioEngine {
     return new Promise((resolve) => this.pending.push(resolve));
   }
 
-  /** Resolves every held `play()`. */
+  /** Resolves every held `play()` and `playEarCleaner()`. */
   finishPlayback(): void {
     const pending = this.pending;
     this.pending = [];
     pending.forEach((resolve) => resolve());
+  }
+
+  playEarCleaner(plan: EarCleanerPlan): Promise<void> {
+    this.calls.push({ type: 'earCleaner', plan });
+    if (!this.holdPlayback) return Promise.resolve();
+    return new Promise((resolve) => this.pending.push(resolve));
   }
 
   playCue(cue: FeedbackCue): void {

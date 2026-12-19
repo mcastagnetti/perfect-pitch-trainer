@@ -74,6 +74,17 @@ describe('SettingsView', () => {
     expect(settings.blackKeys).toBe('both');
   });
 
+  it('chooses the ear cleaner mode, random notes by default', async () => {
+    const { wrapper, settings } = await mountSettings();
+    const cleaner = row(wrapper, 'ear-cleaner');
+    expect(settings.earCleaner).toBe('notes');
+    expect(cleaner.get('input[value="notes"]').element).toHaveProperty('checked', true);
+    await cleaner.get('input[value="noise"]').setValue(true);
+    expect(settings.earCleaner).toBe('noise');
+    await cleaner.get('input[value="off"]').setValue(true);
+    expect(settings.earCleaner).toBe('off');
+  });
+
   it('sets the volume from the slider', async () => {
     const { wrapper, settings } = await mountSettings();
     await row(wrapper, 'volume').get('input[type="range"]').setValue('40');
@@ -99,6 +110,26 @@ describe('SettingsView', () => {
     await row(wrapper, 'haptics').get('input').setValue(false);
     await flushPromises();
     expect(await repositories.settings.get()).toMatchObject({ sessionLength: 25, haptics: false });
+  });
+
+  it('edits one anchor per pitch class and drops it when cleared', async () => {
+    const { wrapper, settings } = await mountSettings('en');
+    expect(wrapper.findAll('[data-test="anchor"]')).toHaveLength(12);
+    const field = wrapper.get('[data-test="anchor"][data-pitch-class="9"] input');
+    expect(field.attributes('placeholder')).toBe(en.settings.anchors.placeholder);
+    await field.setValue('The A of the tuning fork');
+    expect(settings.anchors[9]).toBe('The A of the tuning fork');
+    await field.setValue('   ');
+    expect(settings.anchors).toEqual({});
+  });
+
+  it('shows saved anchors in their field', async () => {
+    const { wrapper } = await mountSettings('en', {
+      ...defaultSettings('en'),
+      anchors: { 0: 'Frère Jacques' },
+    });
+    const field = wrapper.get('[data-test="anchor"][data-pitch-class="0"] input');
+    expect((field.element as HTMLInputElement).value).toBe('Frère Jacques');
   });
 
   it('links to the About screen', async () => {

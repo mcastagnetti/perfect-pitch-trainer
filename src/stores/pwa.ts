@@ -15,7 +15,8 @@ export const usePwaStore = defineStore('pwa', () => {
     () =>
       session.phase === 'introduction' ||
       session.phase === 'question' ||
-      session.phase === 'feedback',
+      session.phase === 'feedback' ||
+      session.phase === 'earCleaner',
   );
   const bannerVisible = computed(
     () => updateAvailable.value && !dismissed.value && !sessionRunning.value,

@@ -4,6 +4,7 @@ import type { Progress } from '@/core/learning/progress';
 import type { SessionRecord } from '@/core/learning/session';
 import type { Settings } from '@/core/settings';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { SCHEMA_VERSION } from '@/core/backup/backup';
 import {
   byAnsweredAt,
   byStartedAt,
@@ -13,7 +14,7 @@ import {
 } from './repositories';
 
 export const DB_NAME = 'chromatone';
-export const SCHEMA_VERSION = 1;
+export { SCHEMA_VERSION };
 
 export interface ChromaToneDb extends DBSchema {
   settings: { key: 'settings'; value: Settings };
@@ -59,6 +60,9 @@ function singleton<S extends SingletonStore>(
       const copy = copyRecord(value);
       await (await db).put(store, copy, store);
     },
+    clear: async () => {
+      await (await db).delete(store, store);
+    },
   };
 }
 
@@ -85,6 +89,20 @@ export function createIndexedDbRepositories({ name = DB_NAME } = {}): Repositori
         const records = await (await db).getAllFromIndex('answers', 'sessionId', sessionId);
         return records.sort(byAnsweredAt);
       },
+      replaceAll: async (records) => {
+        const copies = records.map(copyRecord);
+        const tx = (await db).transaction('answers', 'readwrite');
+        // A failed add aborts the transaction by itself; `done` then rejects, which is reported by the throw below.
+        const done = tx.done.catch(() => {});
+        try {
+          await tx.store.clear();
+          for (const record of copies) await tx.store.add(record);
+        } catch (error) {
+          await done;
+          throw error;
+        }
+        await tx.done;
+      },
     },
     sessions: {
       save: async (record) => {
@@ -95,6 +113,13 @@ export function createIndexedDbRepositories({ name = DB_NAME } = {}): Repositori
       all: async () => (await (await db).getAll('sessions')).sort(byStartedAt),
       byDay: async (day) =>
         (await (await db).getAllFromIndex('sessions', 'day', day)).sort(byStartedAt),
+      replaceAll: async (records) => {
+        const copies = records.map(copyRecord);
+        const tx = (await db).transaction('sessions', 'readwrite');
+        await tx.store.clear();
+        for (const record of copies) await tx.store.put(record);
+        await tx.done;
+      },
     },
   };
 }

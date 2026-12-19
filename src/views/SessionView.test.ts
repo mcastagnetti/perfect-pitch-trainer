@@ -78,6 +78,24 @@ describe('session flow with the fake audio engine', () => {
     expect(wrapper.get('[data-test="progress"]').text()).toBe('2 / 20');
   });
 
+  it('a wrong answer shows the anchor of the right note, and no anchor when none is written', async () => {
+    const { wrapper, services } = await startSession(20);
+    const target = heard(services);
+    const picked: PitchClass = target === 0 ? 6 : 0;
+    await noteButton(wrapper, picked).trigger('click');
+    expect(wrapper.find('[data-test="anchor-hint"]').exists()).toBe(false);
+    await vi.runAllTimersAsync();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await flushPromises();
+
+    useSettingsStore().anchors = { 0: 'Frère Jacques', 6: 'The Simpsons' };
+    const next = heard(services);
+    await noteButton(wrapper, next === 0 ? 6 : 0).trigger('click');
+    expect(wrapper.get('[data-test="anchor-hint"]').text()).toBe(
+      `Remember: ${next === 0 ? 'Frère Jacques' : 'The Simpsons'}`,
+    );
+  });
+
   it('the mascot listens only while the note sounds', async () => {
     const services = createTestServices({ audioOptions: { holdPlayback: true } });
     const mounted = await mountWithApp(App, { services });
@@ -108,6 +126,27 @@ describe('session flow with the fake audio engine', () => {
     expect(Object.values(en.mascot.wrong)).toContain(
       wrapper.get('[data-test="mascot-message"]').text(),
     );
+  });
+
+  it('between questions the grid is locked and the stage says the ear is being cleared', async () => {
+    const services = createTestServices({ audioOptions: { holdPlayback: true } });
+    const { wrapper } = await mountWithApp(App, { services });
+    await flushPromises();
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+    services.audio.finishPlayback();
+    await noteButton(wrapper, heard(services)).trigger('click');
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+
+    expect(wrapper.text()).toContain(en.session.earCleaner);
+    expect(wrapper.text()).not.toContain(en.session.prompt);
+    expect(noteButton(wrapper, 0).attributes('disabled')).toBeDefined();
+    expect(wrapper.get('[data-expression]').classes()).toContain('mascot--listening');
+
+    services.audio.finishPlayback();
+    await flushPromises();
+    expect(wrapper.text()).not.toContain(en.session.earCleaner);
+    expect(wrapper.get('[data-test="progress"]').text()).toBe('2 / 20');
   });
 
   it('answers from the keyboard in pool order', async () => {

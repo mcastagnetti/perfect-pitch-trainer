@@ -58,7 +58,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 .confirm {
   position: fixed;
   inset: 0;
-  z-index: 10;
+  /* Above the bottom navigation (10). */
+  z-index: 20;
   display: flex;
   align-items: flex-end;
   justify-content: center;

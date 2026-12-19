@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AnswerGrid, { type NoteMark } from '@/components/AnswerGrid.vue';
+import AnchorHint from '@/components/AnchorHint.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import LevelUpDialog from '@/components/LevelUpDialog.vue';
 import MascotBubble from '@/components/MascotBubble.vue';
@@ -38,6 +39,11 @@ const marks = computed(() => {
   current.answer.forEach((pc) => (result[pc] = current.target.includes(pc) ? 'correct' : 'wrong'));
   if (!current.correct) current.target.forEach((pc) => (result[pc] = 'correct'));
   return result;
+});
+
+const stagePrompt = computed(() => {
+  if (session.phase === 'earCleaner') return t('session.earCleaner');
+  return session.isPlaying ? t('session.listening') : t('session.prompt');
 });
 
 const progressRatio = computed(() =>
@@ -138,6 +144,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         <template v-if="wrongFeedback">
           <p class="session__verdict">{{ t('session.wrong') }}</p>
           <NoteChip :pitch-class="wrongFeedback.target[0]!" size="lg" />
+          <AnchorHint :pitch-class="wrongFeedback.target[0]!" />
           <div class="session__replay">
             <div
               class="session__replay-item"
@@ -160,7 +167,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         </p>
         <template v-else>
           <p class="session__prompt">
-            {{ session.isPlaying ? t('session.listening') : t('session.prompt') }}
+            {{ stagePrompt }}
           </p>
         </template>
       </section>

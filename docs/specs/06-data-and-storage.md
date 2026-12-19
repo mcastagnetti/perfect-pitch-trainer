@@ -114,6 +114,9 @@ Schema changes go through IndexedDB version upgrades with explicit migration fun
   ```
 
 - **Import**: pick a file, validate it (app name, schema version, shape), show a summary ("312 sessions, stage 2 voices / 5 notes, exported on ..."), then **replace** all local data after confirmation. Older schema versions are migrated; newer ones are refused with a message.
+- A store that was never saved is exported as `null` (the `answers` and `sessions` stores as `[]`) and restores as empty. Fields the app does not know are kept as they are.
+- Settings are validated leniently: only `locale` is required, other fields are checked when present, and the settings store fills the rest with defaults. All other stores are checked field by field.
+- Migrations are pure functions on the file's `data`, applied one version at a time before validation. `schemaVersion` is shared by the IndexedDB schema and the backup file.
 - **Reset**: deletes everything after a confirmation that names what will be lost and suggests exporting first.
 
 ## Persistence

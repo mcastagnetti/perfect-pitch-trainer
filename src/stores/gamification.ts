@@ -51,7 +51,8 @@ export const useGamificationStore = defineStore('gamification', () => {
       repositories.gamification.get(),
       repositories.sessions.all(),
     ]);
-    if (saved) Object.assign(state, saved);
+    // Nothing saved means a fresh state, which a reload after a reset relies on.
+    Object.assign(state, saved ?? initialGamificationState());
     const counts: Record<Day, number> = {};
     for (const session of sessions) {
       if (session.completed) counts[session.day] = (counts[session.day] ?? 0) + 1;
