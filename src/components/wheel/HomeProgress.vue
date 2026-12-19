@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useStageLabel } from '@/composables/useStageLabel';
 import { useProgressStore } from '@/stores/progress';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -7,13 +8,8 @@ import ProgressWheel from './ProgressWheel.vue';
 const { t } = useI18n();
 const progress = useProgressStore();
 
-/** "4 notes" or "2 voices, 6 notes" (spec 05, Home). */
-const stageLabel = computed(() => {
-  const { voices, poolSize } = progress.stage;
-  return voices === 1
-    ? t('wheel.stageSingle', { count: poolSize })
-    : t('wheel.stagePoly', { voices, count: poolSize });
-});
+const label = useStageLabel();
+const stageLabel = computed(() => label(progress.stage));
 const masteredCount = computed(() => progress.mastered.length);
 </script>
 

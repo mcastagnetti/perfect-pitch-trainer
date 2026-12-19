@@ -43,7 +43,11 @@
     "noteAccuracyLabel": "Précision de la session",
     "notHeard": "Pas entendue",
     "fragile": "Fragile",
-    "fragileHint": "Les notes fragiles reviennent plus souvent jusqu'à ce qu'elles soient de nouveau solides."
+    "fragileHint": "Les notes fragiles reviennent plus souvent jusqu'à ce qu'elles soient de nouveau solides.",
+    "confusions": {
+      "title": "Principales confusions",
+      "item": "Tu as entendu {heard} comme {answered} {n} fois"
+    }
   },
   "streak": {
     "label": "Série",
@@ -305,6 +309,41 @@
       "pool": "En entraînement",
       "mastered": "Maîtrisée",
       "fragile": "Fragile"
+    }
+  },
+  "progress": {
+    "empty": "Termine une session pour voir ta progression ici.",
+    "wheel": "Ta roue",
+    "perNote": {
+      "title": "Précision par note",
+      "hint": "Au nombre de voix actuel.",
+      "last7": "7 jours",
+      "last30": "30 jours",
+      "none": "Pas entendue",
+      "aria": "{note}, {period} : {value}"
+    },
+    "daily": {
+      "title": "Précision par jour",
+      "aria": "Précision par jour sur les {days} derniers jours. {active} jours pratiqués.",
+      "target": "90 % pour passer au niveau suivant",
+      "start": "Il y a {n} jours",
+      "today": "Aujourd'hui",
+      "noData": "Aucune réponse ces {days} derniers jours.",
+      "day": "{date} : {value}",
+      "noAnswer": "aucune réponse"
+    },
+    "confusions": {
+      "title": "Confusions",
+      "hint": "Lignes : la note entendue. Colonnes : la note répondue. Seules les erreurs sont comptées.",
+      "empty": "Aucune confusion pour l'instant. Continue d'écouter.",
+      "heard": "Entendue",
+      "answered": "Répondue",
+      "cell": "Entendu {heard}, répondu {answered} : {n} fois"
+    },
+    "history": {
+      "title": "Historique des niveaux",
+      "empty": "Pas encore de passage de niveau. Le premier apparaîtra ici.",
+      "entry": "{stage}, atteint le {date}"
     }
   }
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import MascotBubble from '@/components/MascotBubble.vue';
 import SessionNoteAccuracy from '@/components/SessionNoteAccuracy.vue';
+import TopConfusions from '@/components/TopConfusions.vue';
 import SummaryStreak from '@/components/gamification/SummaryStreak.vue';
 import { useMascot } from '@/composables/useMascot';
 import { summarySituation, type MascotSituation } from '@/core/mascot/mascot';
@@ -47,6 +48,7 @@ const accuracy = computed(() =>
       }}</span>
     </div>
     <SessionNoteAccuracy />
+    <TopConfusions />
     <SummaryStreak />
     <div class="summary__actions">
       <button

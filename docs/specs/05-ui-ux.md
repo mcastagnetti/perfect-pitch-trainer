@@ -65,11 +65,12 @@ See [02-exercise-flow.md](02-exercise-flow.md). The level-up proposal is a modal
 
 ### Progress
 
-- Full progress wheel.
-- Accuracy per note (current voice count), last 7 and 30 days.
-- Accuracy per day chart (last 30 days).
-- Confusion matrix (heard vs answered) for the current pool.
-- Stage history (date each stage was reached).
+- Full progress wheel with its legend and the current stage label.
+- Accuracy per note of the current pool at the current voice count, over the last 7 and 30 days (calendar days, today included). A note not heard in the period shows "Not heard".
+- Accuracy per day chart (last 30 days, all answers): one bar per practiced day, a dashed reference line at 90 % (the level-up threshold), axis labels in percent. Days without answers have no bar.
+- Confusion matrix (heard in rows, answered in columns) for the current pool, at the current voice count. Only mix-ups are counted (same rule as the session summary, see [02-exercise-flow.md](02-exercise-flow.md)), so the diagonal is empty. Every cell with a count shows the number, with a red intensity as a secondary cue. Phone first: a 12 x 12 table fits 375 px.
+- Stage history: date each stage was reached, newest first. The starting stage has no entry.
+- Before the first answer, the stats sections show an empty message instead.
 
 ### Badges
 

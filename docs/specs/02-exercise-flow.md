@@ -66,7 +66,7 @@ Shown when the last question is answered:
 
 - Accuracy of the session, with the mascot's reaction.
 - Accuracy per note of the pool (colored bars), fragile notes flagged.
-- Top 3 confusions ("You heard A as G 3 times").
+- Top 3 confusions ("You heard A as G 3 times"), hidden when the session had no mix-up. A mix-up is a wrong answer where exactly one target note was missed and exactly one wrong note was picked: every single-voice miss, and chords with one wrong note. Wrong answers with several missed or several wrong notes are not counted, because which note was heard as which is ambiguous.
 - Daily goal progress and streak update ([04-gamification.md](04-gamification.md)).
 - Badges earned during the session.
 - Level-up proposal if the user qualifies ([01-learning-model.md](01-learning-model.md)).
