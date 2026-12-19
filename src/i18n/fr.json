@@ -1,0 +1,471 @@
+{
+  "app": {
+    "name": "ChromaTone"
+  },
+  "home": {
+    "title": "ChromaTone",
+    "tagline": "Entraîne ton oreille absolue, quelques minutes par jour.",
+    "start": "Commencer",
+    "loading": "Chargement des sons…",
+    "audioError": "Les sons n'ont pas pu être chargés. Vérifie ta connexion et recharge la page."
+  },
+  "audio": {
+    "fallback": "Les sons de piano n'ont pas pu être chargés. Un son de synthé simple les remplace."
+  },
+  "notes": {
+    "natural": "{name}",
+    "sharp": "{name} dièse",
+    "flat": "{name} bémol",
+    "or": "{first} ou {second}"
+  },
+  "session": {
+    "progress": "{current} / {total}",
+    "progressLabel": "Question {current} sur {total}",
+    "close": "Quitter la session",
+    "listening": "Écoute…",
+    "soundHint": "Pas de son ? Vérifie le mode silencieux et le volume.",
+    "prompt": "Quelle est cette note ?",
+    "correct": "Bravo !",
+    "wrong": "C'était",
+    "replayTarget": "La note",
+    "replayAnswer": "Ta réponse",
+    "continue": "Continuer",
+    "answers": "Notes",
+    "quitTitle": "Quitter la session ?",
+    "quitMessage": "Tes réponses sont gardées, mais cette session ne comptera pas dans ton objectif du jour.",
+    "quitConfirm": "Quitter",
+    "quitCancel": "Continuer la session",
+    "earCleaner": "On efface ton oreille…",
+    "chordSize": "{n} notes",
+    "validate": "Valider",
+    "marks": {
+      "correct": "{note}, juste",
+      "wrong": "{note}, faux",
+      "missed": "{note}, oubliée"
+    },
+    "promptChord": "Quelles sont ces notes ?",
+    "replayChord": "L'accord, puis chaque note",
+    "title": "Session"
+  },
+  "announce": {
+    "correct": "Bravo !",
+    "wrong": "Faux. C'était {note}. Tu as répondu {answer}.",
+    "wrongChord": "Faux. Les notes étaient {notes}. Tu as répondu {answer}.",
+    "question": "{position}. {prompt}",
+    "introduction": "Nouvelle note : {note}.",
+    "finished": "{title}. {detail}."
+  },
+  "summary": {
+    "title": "Session terminée",
+    "accuracy": "Précision",
+    "detail": "{correct} bonnes réponses sur {answered}",
+    "again": "Nouvelle session",
+    "home": "Accueil",
+    "perNote": "Précision par note",
+    "noteAccuracyLabel": "Précision de la session",
+    "notHeard": "Pas entendue",
+    "fragile": "Fragile",
+    "fragileHint": "Les notes fragiles reviennent plus souvent jusqu'à ce qu'elles soient de nouveau solides.",
+    "confusions": {
+      "title": "Principales confusions",
+      "item": "Tu as entendu {heard} comme {answered} {n} fois"
+    },
+    "timbreUnlocked": "Nouveau son débloqué : {timbre}",
+    "timbreUnlockedHint": "Il rejoint le mélange de sons utilisé par tes questions."
+  },
+  "streak": {
+    "label": "Série",
+    "days": "{n} jour | {n} jour | {n} jours",
+    "jokers": "Jokers",
+    "jokersHeld": "{n} joker sur {max} | {n} joker sur {max} | {n} jokers sur {max}",
+    "jokerSaved": "Un joker a sauvé ta série de {streak} jours ! | {n} jokers ont sauvé ta série de {streak} jours !",
+    "lost": "Ta série de {streak} jours s'est arrêtée. Chaque session en lance une nouvelle.",
+    "increased": "+1 jour",
+    "jokerEarned": "Tu as gagné un joker !"
+  },
+  "goal": {
+    "label": "Objectif du jour",
+    "progress": "{done}/{goal}",
+    "aria": "Objectif du jour : {done} sessions sur {goal}",
+    "reached": "Objectif du jour atteint !"
+  },
+  "levelUp": {
+    "noteTitle": "Prêt pour une nouvelle note ?",
+    "noteMessage": "Ton oreille est prête : ajoute cette note à ton entraînement.",
+    "add": "Ajouter {note}",
+    "voicesTitle": "Prêt pour {voices} notes à la fois ?",
+    "voicesMessage": "Tu connais les 12 notes. Ensuite, tu entendras {voices} notes ensemble et tu les nommeras toutes.",
+    "startVoices": "C'est parti",
+    "keepPracticing": "Continuer à m'entraîner"
+  },
+  "introduction": {
+    "title": "Nouvelle note",
+    "hint": "Écoute-la {count} fois, dans des octaves différentes.",
+    "plays": "Écoutée {played} fois sur {total}",
+    "anchor": "Souviens-toi : {anchor}",
+    "start": "Commencer la session"
+  },
+  "mascot": {
+    "greeting": {
+      "0": "Salut ! Prêt à accorder tes oreilles ?",
+      "1": "Content de te revoir ! Quelques notes aujourd'hui ?",
+      "2": "Coucou ! On écoute ensemble ?",
+      "3": "Ravi de te voir ! On commence ?"
+    },
+    "listening": {
+      "0": "Écoute bien…",
+      "1": "Qu'est-ce que tu entends ?",
+      "2": "Prends ton temps."
+    },
+    "correct": {
+      "0": "Belle oreille !",
+      "1": "En plein dans le mille !",
+      "2": "Oui, c'est ça !",
+      "3": "Bien joué !",
+      "4": "Tu l'as eue !"
+    },
+    "wrong": {
+      "0": "Écoute bien la différence.",
+      "1": "Chaque erreur entraîne ton oreille.",
+      "2": "Réécoutons-la une fois.",
+      "3": "Pas de souci, tu la reconnaîtras bientôt.",
+      "4": "C'est comme ça que l'oreille apprend."
+    },
+    "sessionGood": {
+      "0": "Quelle session ! Ton oreille s'affûte.",
+      "1": "Excellent travail aujourd'hui !",
+      "2": "Tu peux être fier de celle-ci.",
+      "3": "Ton oreille est en pleine forme."
+    },
+    "sessionLow": {
+      "0": "Session difficile, mais ton oreille a appris quelque chose.",
+      "1": "Chaque session compte. À la prochaine !",
+      "2": "Doucement mais sûrement. Bravo d'être venu.",
+      "3": "Repose tes oreilles, puis reviens plus fort."
+    },
+    "streakLost": {
+      "0": "Ta série s'est arrêtée, mais une nouvelle commence aujourd'hui.",
+      "1": "Nouveau départ ! Toute série commence par un jour.",
+      "2": "Pas de souci, on la reconstruit ensemble."
+    },
+    "levelUp": {
+      "0": "Niveau supérieur ! Une nouvelle note rejoint la fête.",
+      "1": "Tu as débloqué une nouvelle note !",
+      "2": "Ton oreille vient de monter de niveau !"
+    },
+    "badge": {
+      "0": "Un nouveau badge ! Tu l'as mérité.",
+      "1": "Regarde ce beau badge !",
+      "2": "Badge débloqué, félicitations !"
+    },
+    "dailyGoal": {
+      "0": "Objectif du jour atteint !",
+      "1": "Objectif du jour accompli, bravo !",
+      "2": "Tu as atteint l'objectif du jour. Fantastique !"
+    },
+    "jokerSaved": {
+      "0": "Un joker a sauvé ta série !",
+      "1": "Ouf, ta série est sauve grâce à un joker.",
+      "2": "Le joker à la rescousse !"
+    }
+  },
+  "pwa": {
+    "updateAvailable": "Une nouvelle version est prête.",
+    "reload": "Recharger",
+    "later": "Plus tard"
+  },
+  "nav": {
+    "label": "Principale",
+    "home": "Accueil",
+    "progress": "Progrès",
+    "badges": "Badges",
+    "settings": "Réglages"
+  },
+  "placeholder": {
+    "comingSoon": "Bientôt disponible."
+  },
+  "settings": {
+    "title": "Réglages",
+    "increase": "Augmenter",
+    "decrease": "Diminuer",
+    "practice": {
+      "title": "Entraînement",
+      "sessionLength": "Longueur d'une session",
+      "sessionLengthHint": "Questions par session",
+      "dailyGoal": "Objectif quotidien",
+      "dailyGoalHint": "Sessions par jour"
+    },
+    "display": {
+      "title": "Affichage",
+      "language": "Langue",
+      "notation": "Nom des notes",
+      "blackKeys": "Touches noires",
+      "coloredButtons": "Boutons de réponse colorés",
+      "coloredButtonsHint": "Désactivé par défaut, pour répondre à l'oreille et pas à la couleur."
+    },
+    "languages": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "notations": {
+      "solfege": "Do Ré Mi",
+      "letters": "C D E"
+    },
+    "sound": {
+      "title": "Son et ressenti",
+      "volume": "Volume",
+      "timbre": "Son",
+      "timbreHint": "Le mélange pioche parmi tous les sons débloqués. D'autres sons se débloquent quand tu maîtrises des notes.",
+      "timbreModes": {
+        "mix": "Mélange"
+      },
+      "feedbackSounds": "Sons de retour",
+      "feedbackSoundsHint": "Un court son quand tu réponds.",
+      "haptics": "Vibrations",
+      "hapticsHint": "Une courte vibration quand tu réponds, si ton appareil le permet.",
+      "earCleaner": "Effaceur d'oreille",
+      "earCleanerModes": {
+        "notes": "Notes aléatoires",
+        "noise": "Bruit",
+        "off": "Aucun"
+      }
+    },
+    "anchors": {
+      "title": "Ancres",
+      "placeholder": "Début d'une chanson que tu connais"
+    },
+    "about": "À propos de ChromaTone",
+    "startingPair": {
+      "title": "Paire de départ",
+      "label": "Paire de départ : {first} et {second}",
+      "hint": "Les deux premières notes que tu apprends. Touche une note pour l'échanger.",
+      "locked": "Verrouillée dès que tu ajoutes une troisième note, pour garder ta progression cohérente."
+    },
+    "data": {
+      "title": "Données",
+      "export": "Exporter une sauvegarde",
+      "exportHint": "Télécharge toute ta progression dans un fichier.",
+      "exportButton": "Exporter",
+      "import": "Importer une sauvegarde",
+      "importHint": "Restaure depuis un fichier.",
+      "importButton": "Choisir",
+      "reset": "Tout réinitialiser",
+      "resetHint": "Supprime tout ce qui est stocké sur cet appareil.",
+      "resetButton": "Réinitialiser",
+      "importTitle": "Remplacer tes données par cette sauvegarde ?",
+      "importMessage": "{summary}. Tout ce qui est actuellement sur cet appareil sera remplacé.",
+      "summary": "{sessions}, {answers}, niveau {stage}, exportée le {date}",
+      "sessionCount": "{n} session | {n} session | {n} sessions",
+      "answerCount": "{n} réponse | {n} réponse | {n} réponses",
+      "stage": "{voices} / {notes}",
+      "voiceCount": "{n} voix | {n} voix | {n} voix",
+      "noteCount": "{n} note | {n} note | {n} notes",
+      "importConfirm": "Remplacer mes données",
+      "importCancel": "Garder mes données",
+      "importDone": "Sauvegarde importée.",
+      "resetTitle": "Supprimer toutes tes données ?",
+      "resetMessage": "Cela supprime définitivement tes sessions et réponses, ta progression et ton niveau, tes badges et ta série, et tes réglages, sur cet appareil uniquement. Exporte d'abord une sauvegarde si tu veux les garder.",
+      "resetConfirm": "Tout supprimer",
+      "resetCancel": "Garder mes données",
+      "resetDone": "Toutes les données ont été supprimées.",
+      "failed": "Un problème est survenu pendant l'enregistrement. Réessaie.",
+      "errors": {
+        "notJson": "Ce fichier n'est pas une sauvegarde ChromaTone (ce n'est pas du JSON valide).",
+        "notChromatone": "Ce fichier n'est pas une sauvegarde ChromaTone.",
+        "invalidVersion": "Cette sauvegarde n'a pas de numéro de version valide.",
+        "newer": "Cette sauvegarde vient d'une version plus récente de ChromaTone (données en version {version}, cette appli gère jusqu'à la {supported}). Mets l'appli à jour et réessaie.",
+        "invalidShape": "Ce fichier de sauvegarde est abîmé ou incomplet ({path})."
+      }
+    }
+  },
+  "about": {
+    "title": "À propos",
+    "back": "Retour aux réglages",
+    "version": "Version {version}",
+    "licenseTitle": "Licence",
+    "license": "ChromaTone est open source, publié sous licence MIT.",
+    "source": "Code source sur GitHub",
+    "attributionTitle": "Sons de piano",
+    "attribution": "Échantillons de piano : Salamander Grand Piano par Alexander Holm, sous licence CC-BY 3.0.",
+    "attributionLink": "Licence CC-BY 3.0"
+  },
+  "onboarding": {
+    "step": "Étape {current} sur {total}",
+    "next": "Suivant",
+    "back": "Retour",
+    "welcome": {
+      "title": "Bienvenue dans ChromaTone",
+      "bubble": "Salut ! Je suis ton diapason, et je vais entraîner ton oreille avec toi.",
+      "body": "L'oreille absolue, c'est nommer une note dès qu'on l'entend, sans référence. Avec quelques minutes par jour, ça s'apprend.",
+      "language": "Langue"
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "startTitle": "On commence à 2 notes",
+      "startBody": "Tu apprends d'abord à distinguer seulement deux notes.",
+      "growTitle": "Une de plus à 90 %",
+      "growBody": "Dès 90 % de réussite, une nouvelle note rejoint le groupe.",
+      "minutes": "2 min",
+      "dailyTitle": "Un peu chaque jour",
+      "dailyBody": "Les séances courtes valent mieux que les longues. Tu ne perds jamais ton niveau."
+    },
+    "setup": {
+      "title": "Réglons tout ça",
+      "volumeTitle": "Test du volume",
+      "volumeHint": "Active le son de ton appareil, puis joue une note.",
+      "play": "Jouer une note",
+      "heard": "Je l'entends",
+      "heardDone": "Super, je l'entends !",
+      "notation": "Noms des notes",
+      "pairTitle": "Paire de départ (facultatif)",
+      "pairHint": "Tu commences avec {first} et {second}. Tu pourras la changer dans les réglages tant que tu n'as pas ajouté de troisième note.",
+      "choosePair": "Choisir ma propre paire",
+      "useDefault": "Garder la paire par défaut",
+      "start": "Commencer ma première séance"
+    }
+  },
+  "wheel": {
+    "label": "Progression",
+    "aria": "Roue de progression, {voices}. Maîtrisées : {mastered}. En entraînement : {training}. Fragiles : {fragile}.",
+    "voices": "1 voix | {n} voix",
+    "none": "aucune",
+    "stageLabel": "Niveau actuel",
+    "stageSingle": "{count} notes",
+    "stagePoly": "{voices} voix, {count} notes",
+    "masteredCount": "0 maîtrisée | 1 maîtrisée | {n} maîtrisées",
+    "legend": {
+      "out": "Hors du lot",
+      "pool": "En entraînement",
+      "mastered": "Maîtrisée",
+      "fragile": "Fragile"
+    }
+  },
+  "progress": {
+    "empty": "Termine une session pour voir ta progression ici.",
+    "wheel": "Ta roue",
+    "perNote": {
+      "title": "Précision par note",
+      "hint": "Au nombre de voix actuel.",
+      "last7": "7 jours",
+      "last30": "30 jours",
+      "none": "Pas entendue",
+      "aria": "{note}, {period} : {value}"
+    },
+    "daily": {
+      "title": "Précision par jour",
+      "aria": "Précision par jour sur les {days} derniers jours. {active} jours pratiqués.",
+      "target": "90 % pour passer au niveau suivant",
+      "start": "Il y a {n} jours",
+      "today": "Aujourd'hui",
+      "noData": "Aucune réponse ces {days} derniers jours.",
+      "day": "{date} : {value}",
+      "noAnswer": "aucune réponse"
+    },
+    "confusions": {
+      "title": "Confusions",
+      "hint": "Lignes : la note entendue. Colonnes : la note répondue. Seules les erreurs sont comptées.",
+      "empty": "Aucune confusion pour l'instant. Continue d'écouter.",
+      "heard": "Entendue",
+      "answered": "Répondue",
+      "cell": "Entendu {heard}, répondu {answered} : {n} fois"
+    },
+    "history": {
+      "title": "Historique des niveaux",
+      "empty": "Pas encore de passage de niveau. Le premier apparaîtra ici.",
+      "entry": "{stage}, atteint le {date}"
+    }
+  },
+  "timbres": {
+    "piano": "Piano",
+    "triangle": "Triangle",
+    "sawtooth": "Dent de scie",
+    "sine": "Sinus"
+  },
+  "badges": {
+    "title": "Badges",
+    "progress": "{earned} sur {total} obtenus",
+    "earnedOn": "Obtenu le {date}",
+    "locked": "Pas encore obtenu",
+    "earned": "Obtenu",
+    "summaryTitle": "Nouveau badge : {name}",
+    "listAria": "Tous les badges",
+    "items": {
+      "first-session": {
+        "name": "Premiers pas",
+        "condition": "Terminer une première session"
+      },
+      "first-perfect": {
+        "name": "Oreille parfaite",
+        "condition": "100 % sur une session d’au moins 20 questions"
+      },
+      "note-3": {
+        "name": "Trio",
+        "condition": "Maîtriser 3 notes à une voix"
+      },
+      "note-6": {
+        "name": "À mi-chemin",
+        "condition": "Maîtriser 6 notes à une voix"
+      },
+      "note-9": {
+        "name": "Presque là",
+        "condition": "Maîtriser 9 notes à une voix"
+      },
+      "note-12": {
+        "name": "Cercle complet",
+        "condition": "Maîtriser les 12 notes à une voix"
+      },
+      "poly-2": {
+        "name": "Deux à la fois",
+        "condition": "Atteindre 2 voix"
+      },
+      "poly-2-full": {
+        "name": "Harmoniste",
+        "condition": "Maîtriser les 12 notes à 2 voix"
+      },
+      "poly-3": {
+        "name": "Triades",
+        "condition": "Atteindre 3 voix"
+      },
+      "poly-3-full": {
+        "name": "Maître des accords",
+        "condition": "Maîtriser les 12 notes à 3 voix"
+      },
+      "streak-7": {
+        "name": "Une semaine",
+        "condition": "Atteindre une série de 7 jours"
+      },
+      "streak-30": {
+        "name": "Un mois",
+        "condition": "Atteindre une série de 30 jours"
+      },
+      "streak-100": {
+        "name": "Cent jours",
+        "condition": "Atteindre une série de 100 jours"
+      },
+      "goal-7": {
+        "name": "Assidu",
+        "condition": "Atteindre son objectif du jour 7 jours de suite"
+      },
+      "timbre-triangle": {
+        "name": "Nouveau son",
+        "condition": "Débloquer le son triangle"
+      },
+      "timbre-sawtooth": {
+        "name": "Bourdonnant",
+        "condition": "Débloquer le son dent de scie"
+      },
+      "timbre-sine": {
+        "name": "Son pur",
+        "condition": "Débloquer le son sinus"
+      },
+      "anchors-3": {
+        "name": "Palais de mémoire",
+        "condition": "Écrire des ancres pour 3 notes"
+      },
+      "comeback": {
+        "name": "Retour en force",
+        "condition": "Reconsolider une note fragile"
+      }
+    }
+  }
+}

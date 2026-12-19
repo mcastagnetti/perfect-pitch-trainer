@@ -22,8 +22,23 @@ A note is played, you name it. You start with 2 notes and add one each time you 
 
 Vue 3, TypeScript, Vite, Pinia, vue-i18n, Tone.js, IndexedDB, PWA. Deployed on GitHub Pages.
 
+## Development
+
+Requires Node 22 or later and pnpm.
+
+```sh
+pnpm install
+pnpm dev        # dev server
+pnpm lint       # ESLint + Prettier check
+pnpm typecheck  # vue-tsc
+pnpm test       # Vitest
+pnpm build      # typecheck + production build in dist/
+```
+
+Deployed to https://mcastagnetti.github.io/perfect-pitch-trainer/ from `main` (GitHub Pages, GitHub Actions).
+
 ## License
 
 Code: [MIT](LICENSE).
 
-Piano samples: [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, licensed under [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Piano samples: [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, licensed under [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). The files in `public/samples/piano/` come from the mp3 set published by Tone.js (`https://tonejs.github.io/audio/salamander/`), re-encoded to mono 128 kbps and trimmed to 2 s with a fade out.

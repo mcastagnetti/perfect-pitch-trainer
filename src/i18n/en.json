@@ -1,0 +1,471 @@
+{
+  "app": {
+    "name": "ChromaTone"
+  },
+  "home": {
+    "title": "ChromaTone",
+    "tagline": "Train your perfect pitch, a few minutes a day.",
+    "start": "Start",
+    "loading": "Loading sounds…",
+    "audioError": "The sounds could not be loaded. Check your connection and reload the page."
+  },
+  "audio": {
+    "fallback": "The piano sounds could not be loaded. A simple synth sound is used instead."
+  },
+  "notes": {
+    "natural": "{name}",
+    "sharp": "{name} sharp",
+    "flat": "{name} flat",
+    "or": "{first} or {second}"
+  },
+  "session": {
+    "progress": "{current} / {total}",
+    "progressLabel": "Question {current} of {total}",
+    "close": "Leave the session",
+    "listening": "Listen…",
+    "soundHint": "No sound? Check silent mode and volume.",
+    "prompt": "Which note is it?",
+    "correct": "Correct!",
+    "wrong": "It was",
+    "replayTarget": "The note",
+    "replayAnswer": "Your answer",
+    "continue": "Continue",
+    "answers": "Notes",
+    "quitTitle": "Leave this session?",
+    "quitMessage": "Your answers so far are kept, but this session will not count toward your daily goal.",
+    "quitConfirm": "Leave",
+    "quitCancel": "Keep going",
+    "earCleaner": "Clearing your ears…",
+    "chordSize": "{n} notes",
+    "validate": "Validate",
+    "marks": {
+      "correct": "{note}, correct",
+      "wrong": "{note}, wrong",
+      "missed": "{note}, missed"
+    },
+    "promptChord": "Which notes are they?",
+    "replayChord": "The chord, then each note",
+    "title": "Session"
+  },
+  "announce": {
+    "correct": "Correct!",
+    "wrong": "Wrong. It was {note}. You answered {answer}.",
+    "wrongChord": "Wrong. The notes were {notes}. You answered {answer}.",
+    "question": "{position}. {prompt}",
+    "introduction": "New note: {note}.",
+    "finished": "{title}. {detail}."
+  },
+  "summary": {
+    "title": "Session complete",
+    "accuracy": "Accuracy",
+    "detail": "{correct} correct out of {answered}",
+    "again": "Another session",
+    "home": "Home",
+    "perNote": "Accuracy per note",
+    "noteAccuracyLabel": "Session accuracy",
+    "notHeard": "Not heard",
+    "fragile": "Fragile",
+    "fragileHint": "Fragile notes come up more often until they are solid again.",
+    "confusions": {
+      "title": "Top confusions",
+      "item": "You heard {heard} as {answered} {n} time | You heard {heard} as {answered} {n} times"
+    },
+    "timbreUnlocked": "New sound unlocked: {timbre}",
+    "timbreUnlockedHint": "It now joins the mix of sounds your questions use."
+  },
+  "streak": {
+    "label": "Streak",
+    "days": "{n} days | {n} day | {n} days",
+    "jokers": "Jokers",
+    "jokersHeld": "{n} jokers held out of {max} | {n} joker held out of {max} | {n} jokers held out of {max}",
+    "jokerSaved": "A joker saved your {streak}-day streak! | {n} jokers saved your {streak}-day streak!",
+    "lost": "Your {streak}-day streak ended. Every session starts a new one.",
+    "increased": "+1 day",
+    "jokerEarned": "You earned a joker!"
+  },
+  "goal": {
+    "label": "Daily goal",
+    "progress": "{done}/{goal}",
+    "aria": "Daily goal: {done} of {goal} sessions",
+    "reached": "Daily goal reached!"
+  },
+  "levelUp": {
+    "noteTitle": "Ready for a new note?",
+    "noteMessage": "Your ear is ready: add this note to your training.",
+    "add": "Add {note}",
+    "voicesTitle": "Ready for {voices} notes at once?",
+    "voicesMessage": "You know all 12 notes. Next, you will hear {voices} notes together and name each of them.",
+    "startVoices": "Let's go",
+    "keepPracticing": "Keep practicing"
+  },
+  "introduction": {
+    "title": "New note",
+    "hint": "Listen to it {count} times, in different octaves.",
+    "plays": "Played {played} of {total}",
+    "anchor": "Remember: {anchor}",
+    "start": "Start the session"
+  },
+  "mascot": {
+    "greeting": {
+      "0": "Hi! Ready to tune your ears?",
+      "1": "Welcome back! A few notes today?",
+      "2": "Hello! Let's listen together.",
+      "3": "Good to see you! Shall we start?"
+    },
+    "listening": {
+      "0": "Listen closely…",
+      "1": "What do you hear?",
+      "2": "Take your time."
+    },
+    "correct": {
+      "0": "Great ear!",
+      "1": "Spot on!",
+      "2": "Yes, that's it!",
+      "3": "Nice one!",
+      "4": "You nailed it!"
+    },
+    "wrong": {
+      "0": "Listen to the difference.",
+      "1": "Every mistake trains your ear.",
+      "2": "Let's hear it once more.",
+      "3": "No worries, you'll know it soon.",
+      "4": "That's how ears learn."
+    },
+    "sessionGood": {
+      "0": "What a session! Your ear is getting sharp.",
+      "1": "Excellent work today!",
+      "2": "You can be proud of that one.",
+      "3": "Your ear is in great shape."
+    },
+    "sessionLow": {
+      "0": "Tough session, but your ear learned something.",
+      "1": "Every session counts. See you next time!",
+      "2": "Slow and steady wins. Well done for showing up.",
+      "3": "Rest your ears, then come back stronger."
+    },
+    "streakLost": {
+      "0": "Your streak paused, but a new one starts today.",
+      "1": "Fresh start! Every streak begins with one day.",
+      "2": "No problem, let's build it back together."
+    },
+    "levelUp": {
+      "0": "Level up! A new note joins the party.",
+      "1": "You unlocked a new note!",
+      "2": "Your ear just leveled up!"
+    },
+    "badge": {
+      "0": "A new badge! You earned it.",
+      "1": "Look at that shiny badge!",
+      "2": "Badge unlocked, congratulations!"
+    },
+    "dailyGoal": {
+      "0": "Daily goal reached!",
+      "1": "Goal done for today, bravo!",
+      "2": "You hit today's goal. Fantastic!"
+    },
+    "jokerSaved": {
+      "0": "A joker saved your streak!",
+      "1": "Phew, your streak is safe thanks to a joker.",
+      "2": "Joker to the rescue!"
+    }
+  },
+  "pwa": {
+    "updateAvailable": "A new version is ready.",
+    "reload": "Reload",
+    "later": "Later"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "progress": "Progress",
+    "badges": "Badges",
+    "settings": "Settings"
+  },
+  "placeholder": {
+    "comingSoon": "Coming soon."
+  },
+  "settings": {
+    "title": "Settings",
+    "increase": "Increase",
+    "decrease": "Decrease",
+    "practice": {
+      "title": "Practice",
+      "sessionLength": "Session length",
+      "sessionLengthHint": "Questions per session",
+      "dailyGoal": "Daily goal",
+      "dailyGoalHint": "Sessions per day"
+    },
+    "display": {
+      "title": "Display",
+      "language": "Language",
+      "notation": "Note names",
+      "blackKeys": "Black keys",
+      "coloredButtons": "Colored answer buttons",
+      "coloredButtonsHint": "Off by default, so you answer by ear and not by color."
+    },
+    "languages": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "notations": {
+      "solfege": "Do Ré Mi",
+      "letters": "C D E"
+    },
+    "sound": {
+      "title": "Sound and feel",
+      "volume": "Volume",
+      "timbre": "Sound",
+      "timbreHint": "The mix draws from every sound you unlocked. More sounds unlock as you master notes.",
+      "timbreModes": {
+        "mix": "Mix"
+      },
+      "feedbackSounds": "Feedback sounds",
+      "feedbackSoundsHint": "A short sound when you answer.",
+      "haptics": "Haptics",
+      "hapticsHint": "A short vibration when you answer, where your device supports it.",
+      "earCleaner": "Ear cleaner",
+      "earCleanerModes": {
+        "notes": "Random notes",
+        "noise": "Noise",
+        "off": "Off"
+      }
+    },
+    "anchors": {
+      "title": "Anchors",
+      "placeholder": "First note of a song you know"
+    },
+    "about": "About ChromaTone",
+    "startingPair": {
+      "title": "Starting pair",
+      "label": "Starting pair: {first} and {second}",
+      "hint": "The two notes you learn first. Tap a note to swap it in.",
+      "locked": "Locked once you add a third note, so your progress stays consistent."
+    },
+    "data": {
+      "title": "Data",
+      "export": "Export a backup",
+      "exportHint": "Download all your progress as a file.",
+      "exportButton": "Export",
+      "import": "Import a backup",
+      "importHint": "Restore from a backup file.",
+      "importButton": "Choose",
+      "reset": "Reset all data",
+      "resetHint": "Delete everything stored on this device.",
+      "resetButton": "Reset",
+      "importTitle": "Replace your data with this backup?",
+      "importMessage": "{summary}. Everything currently on this device will be replaced.",
+      "summary": "{sessions}, {answers}, stage {stage}, exported on {date}",
+      "sessionCount": "{n} sessions | {n} session | {n} sessions",
+      "answerCount": "{n} answers | {n} answer | {n} answers",
+      "stage": "{voices} / {notes}",
+      "voiceCount": "{n} voices | {n} voice | {n} voices",
+      "noteCount": "{n} notes | {n} note | {n} notes",
+      "importConfirm": "Replace my data",
+      "importCancel": "Keep my data",
+      "importDone": "Backup imported.",
+      "resetTitle": "Delete all your data?",
+      "resetMessage": "This permanently deletes your sessions and answers, your progress and level, your badges and streak, and your settings, on this device only. Export a backup first if you want to keep them.",
+      "resetConfirm": "Delete everything",
+      "resetCancel": "Keep my data",
+      "resetDone": "All data deleted.",
+      "failed": "Something went wrong while saving. Try again.",
+      "errors": {
+        "notJson": "This file is not a ChromaTone backup (it is not valid JSON).",
+        "notChromatone": "This file is not a ChromaTone backup.",
+        "invalidVersion": "This backup has no valid version number.",
+        "newer": "This backup comes from a newer version of ChromaTone (data version {version}, this app supports up to {supported}). Update the app and try again.",
+        "invalidShape": "This backup file is damaged or incomplete ({path})."
+      }
+    }
+  },
+  "about": {
+    "title": "About",
+    "back": "Back to Settings",
+    "version": "Version {version}",
+    "licenseTitle": "License",
+    "license": "ChromaTone is open source, released under the MIT license.",
+    "source": "Source code on GitHub",
+    "attributionTitle": "Piano sounds",
+    "attribution": "Piano samples: Salamander Grand Piano by Alexander Holm, licensed under CC-BY 3.0.",
+    "attributionLink": "CC-BY 3.0 license"
+  },
+  "onboarding": {
+    "step": "Step {current} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "welcome": {
+      "title": "Welcome to ChromaTone",
+      "bubble": "Hi! I'm your tuning fork, and I'll train your ears with you.",
+      "body": "Absolute pitch means naming a note the moment you hear it, with no reference. With a few minutes a day, it can be learned.",
+      "language": "Language"
+    },
+    "how": {
+      "title": "How it works",
+      "startTitle": "Start with 2 notes",
+      "startBody": "Learn to tell just two notes apart first.",
+      "growTitle": "Add one at 90 %",
+      "growBody": "When you hit 90 % accuracy, a new note joins in.",
+      "minutes": "2 min",
+      "dailyTitle": "A little every day",
+      "dailyBody": "Short sessions beat long ones. You never lose your level."
+    },
+    "setup": {
+      "title": "Let's get set up",
+      "volumeTitle": "Volume check",
+      "volumeHint": "Unmute your device, then play a note.",
+      "play": "Play a note",
+      "heard": "I can hear it",
+      "heardDone": "Great, I can hear it!",
+      "notation": "Note names",
+      "pairTitle": "Starting pair (optional)",
+      "pairHint": "You begin with {first} and {second}. Change it in Settings until you add a third note.",
+      "choosePair": "Choose my own pair",
+      "useDefault": "Keep the default pair",
+      "start": "Start my first session"
+    }
+  },
+  "wheel": {
+    "label": "Progress",
+    "aria": "Progress wheel, {voices}. Mastered: {mastered}. In training: {training}. Fragile: {fragile}.",
+    "voices": "1 voice | {n} voices",
+    "none": "none",
+    "stageLabel": "Current stage",
+    "stageSingle": "{count} notes",
+    "stagePoly": "{voices} voices, {count} notes",
+    "masteredCount": "{n} mastered",
+    "legend": {
+      "out": "Not in pool",
+      "pool": "In training",
+      "mastered": "Mastered",
+      "fragile": "Fragile"
+    }
+  },
+  "progress": {
+    "empty": "Complete a session to see your progress here.",
+    "wheel": "Your wheel",
+    "perNote": {
+      "title": "Accuracy per note",
+      "hint": "At the current number of voices.",
+      "last7": "7 days",
+      "last30": "30 days",
+      "none": "Not heard",
+      "aria": "{note}, {period}: {value}"
+    },
+    "daily": {
+      "title": "Accuracy per day",
+      "aria": "Accuracy per day over the last {days} days. {active} days practiced.",
+      "target": "90 % to level up",
+      "start": "{n} days ago",
+      "today": "Today",
+      "noData": "No answer yet in the last {days} days.",
+      "day": "{date}: {value}",
+      "noAnswer": "no answer"
+    },
+    "confusions": {
+      "title": "Confusions",
+      "hint": "Rows: the note you heard. Columns: the note you answered. Only mix-ups are counted.",
+      "empty": "No mix-up yet. Keep listening.",
+      "heard": "Heard",
+      "answered": "Answered",
+      "cell": "Heard {heard}, answered {answered}: {n} time | Heard {heard}, answered {answered}: {n} times"
+    },
+    "history": {
+      "title": "Stage history",
+      "empty": "No level-up yet. Your first one will show up here.",
+      "entry": "{stage}, reached on {date}"
+    }
+  },
+  "timbres": {
+    "piano": "Piano",
+    "triangle": "Triangle",
+    "sawtooth": "Sawtooth",
+    "sine": "Sine"
+  },
+  "badges": {
+    "title": "Badges",
+    "progress": "{earned} of {total} earned",
+    "earnedOn": "Earned on {date}",
+    "locked": "Not earned yet",
+    "earned": "Earned",
+    "summaryTitle": "New badge: {name}",
+    "listAria": "All badges",
+    "items": {
+      "first-session": {
+        "name": "First steps",
+        "condition": "Complete a first session"
+      },
+      "first-perfect": {
+        "name": "Perfect ear",
+        "condition": "100 % on a session of at least 20 questions"
+      },
+      "note-3": {
+        "name": "Trio",
+        "condition": "Master 3 single-voice notes"
+      },
+      "note-6": {
+        "name": "Half way",
+        "condition": "Master 6 single-voice notes"
+      },
+      "note-9": {
+        "name": "Almost there",
+        "condition": "Master 9 single-voice notes"
+      },
+      "note-12": {
+        "name": "Full circle",
+        "condition": "Master all 12 single-voice notes"
+      },
+      "poly-2": {
+        "name": "Two at once",
+        "condition": "Reach 2 voices"
+      },
+      "poly-2-full": {
+        "name": "Harmonist",
+        "condition": "Master all 12 notes at 2 voices"
+      },
+      "poly-3": {
+        "name": "Triads",
+        "condition": "Reach 3 voices"
+      },
+      "poly-3-full": {
+        "name": "Chord master",
+        "condition": "Master all 12 notes at 3 voices"
+      },
+      "streak-7": {
+        "name": "One week",
+        "condition": "Reach a 7-day streak"
+      },
+      "streak-30": {
+        "name": "One month",
+        "condition": "Reach a 30-day streak"
+      },
+      "streak-100": {
+        "name": "Hundred days",
+        "condition": "Reach a 100-day streak"
+      },
+      "goal-7": {
+        "name": "Dedicated",
+        "condition": "Reach your daily goal 7 days in a row"
+      },
+      "timbre-triangle": {
+        "name": "New sound",
+        "condition": "Unlock the triangle sound"
+      },
+      "timbre-sawtooth": {
+        "name": "Buzzing",
+        "condition": "Unlock the sawtooth sound"
+      },
+      "timbre-sine": {
+        "name": "Pure tone",
+        "condition": "Unlock the sine sound"
+      },
+      "anchors-3": {
+        "name": "Memory palace",
+        "condition": "Write anchors for 3 notes"
+      },
+      "comeback": {
+        "name": "Comeback",
+        "condition": "Make a fragile note solid again"
+      }
+    }
+  }
+}
