@@ -22,6 +22,21 @@ A note is played, you name it. You start with 2 notes and add one each time you 
 
 Vue 3, TypeScript, Vite, Pinia, vue-i18n, Tone.js, IndexedDB, PWA. Deployed on GitHub Pages.
 
+## Development
+
+Requires Node 22 or later and pnpm.
+
+```sh
+pnpm install
+pnpm dev        # dev server
+pnpm lint       # ESLint + Prettier check
+pnpm typecheck  # vue-tsc
+pnpm test       # Vitest
+pnpm build      # typecheck + production build in dist/
+```
+
+Deployed to https://mcastagnetti.github.io/perfect-pitch-trainer/ from `main` (GitHub Pages, GitHub Actions).
+
 ## License
 
 Code: [MIT](LICENSE).

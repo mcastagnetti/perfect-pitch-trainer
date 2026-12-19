@@ -1,0 +1,10 @@
+{
+  "app": {
+    "name": "ChromaTone"
+  },
+  "home": {
+    "title": "ChromaTone",
+    "tagline": "Entraîne ton oreille absolue, quelques minutes par jour.",
+    "comingSoon": "Les premiers exercices arrivent bientôt."
+  }
+}

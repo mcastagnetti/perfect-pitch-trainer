@@ -1,0 +1,10 @@
+{
+  "app": {
+    "name": "ChromaTone"
+  },
+  "home": {
+    "title": "ChromaTone",
+    "tagline": "Train your perfect pitch, a few minutes a day.",
+    "comingSoon": "The first exercises are on their way."
+  }
+}
