@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import MascotBubble from '@/components/MascotBubble.vue';
+import SessionNoteAccuracy from '@/components/SessionNoteAccuracy.vue';
 import { useMascot } from '@/composables/useMascot';
 import { summarySituation } from '@/core/mascot/mascot';
 import type { Score } from '@/core/learning/answer';
@@ -34,6 +35,7 @@ const accuracy = computed(() =>
         t('summary.detail', { correct: score.correct, answered: score.answered })
       }}</span>
     </div>
+    <SessionNoteAccuracy />
     <div class="summary__actions">
       <button
         type="button"

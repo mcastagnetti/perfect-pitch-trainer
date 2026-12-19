@@ -1,5 +1,6 @@
 import type { AnswerRecord } from '@/core/learning/answer';
 import { introducedNote as introducedNoteAt, nextStage, qualifies } from '@/core/learning/level-up';
+import { fragileNotes } from '@/core/learning/note-stats';
 import { initialProgress, type Progress } from '@/core/learning/progress';
 import { pool as poolOf } from '@/core/learning/stage';
 import { useServices } from '@/services';
@@ -16,6 +17,11 @@ export const useProgressStore = defineStore('progress', () => {
 
   /** Note order, newest note last. */
   const pool = computed(() => poolOf(state.noteOrder, state.stage));
+  /** Fragile pool notes, chromatic order (spec 01, Regression). */
+  const fragile = computed(() => {
+    const inPool = new Set(pool.value);
+    return fragileNotes(state.stage, history.value).filter((pc) => inPool.has(pc));
+  });
 
   /** Level-up criterion at the current stage (spec 01); acted upon at the end of a session only. */
   const qualified = computed(() => qualifies(state.stage, state.noteOrder, history.value));
@@ -56,6 +62,7 @@ export const useProgressStore = defineStore('progress', () => {
     ...toRefs(state),
     history,
     pool,
+    fragile,
     qualified,
     introducedNote,
     load,

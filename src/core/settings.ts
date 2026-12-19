@@ -43,3 +43,12 @@ export function defaultSettings(locale: Locale): Settings {
     onboardingDone: false,
   };
 }
+
+/** Changes to apply when the language changes: the notation follows unless the user moved it off the default. */
+export function withLocale(
+  current: Settings,
+  locale: Locale,
+): Pick<Settings, 'locale' | 'notation'> {
+  const followsLanguage = current.notation === defaultNotation(current.locale);
+  return { locale, notation: followsLanguage ? defaultNotation(locale) : current.notation };
+}

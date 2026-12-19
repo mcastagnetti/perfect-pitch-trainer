@@ -1,6 +1,7 @@
 import { midiNote, octaveOf, type MidiNote, type PitchClass } from '../music/pitch';
 import { randomInt, type Rng } from '../random';
 import type { AnswerRecord } from './answer';
+import { occurrences } from './note-stats';
 import { INITIAL_STAGE, pool, type Stage } from './stage';
 import { TARGET_RANGE } from './voicing';
 
@@ -34,21 +35,11 @@ export function qualifies(
     return false;
   }
   return pool(order, stage).every((pc) => {
-    const results = occurrences(pc, atStage);
+    const results = occurrences(atStage, pc);
     if (results.length < OCCURRENCE_WINDOW) return false;
     const last = results.slice(-OCCURRENCE_WINDOW);
     return reaches(last.filter(Boolean).length, OCCURRENCE_WINDOW, MIN_OCCURRENCE_ACCURACY);
   });
-}
-
-/**
- * Per-note results, oldest first: one per answer whose target contains `pitchClass`, true when the
- * answer contains it too (a wrong chord can still be right for this note).
- */
-export function occurrences(pitchClass: PitchClass, history: readonly AnswerRecord[]): boolean[] {
-  return history
-    .filter((r) => r.target.includes(pitchClass))
-    .map((r) => r.answer.includes(pitchClass));
 }
 
 /** `correct / total >= threshold`, robust to floating point (27 / 30 must reach 0.9). */

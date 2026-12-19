@@ -123,6 +123,7 @@ qualifies(stage: Stage, order: PitchClass[], history: AnswerRecord[]): boolean
 addedNote(stage: Stage, order: PitchClass[]): PitchClass | null
 introducedNote(stage: Stage, order: PitchClass[], history: AnswerRecord[]): PitchClass | null
 fragileNotes(stage: Stage, history: AnswerRecord[]): PitchClass[]
+noteWeights(stage: Stage, order: PitchClass[], history: AnswerRecord[]): Map<PitchClass, number>
 pickTarget(stage: Stage, order: PitchClass[], history: AnswerRecord[], rng: Rng): PitchClass[]
 voiceTarget(target: PitchClass[], rng: Rng): MidiNote[]
 ```

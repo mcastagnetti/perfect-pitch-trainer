@@ -79,7 +79,7 @@ Grid of all badges, earned ones in color with their date, others greyed with the
 
 - Session length (10 to 40)
 - Daily goal (1 to 10)
-- Language (Français, English)
+- Language (Français, English). Changing it also switches the notation, unless the user already picked a notation other than the default of the previous language
 - Notation and black key naming
 - Timbre mode (progressive mix or forced, with the timbre)
 - Ear cleaner (random notes, noise, off)
@@ -89,7 +89,9 @@ Grid of all badges, earned ones in color with their date, others greyed with the
 - Starting pair (only editable at stage `(1, 2)`)
 - **Anchors**: one free text field per pitch class, with an example placeholder ("First note of a song you know by heart")
 - Data: export, import, reset all (with confirmation)
-- About: version, licenses, Salamander attribution, link to the GitHub repo
+- About (a sub screen of Settings, `/settings/about`): version, licenses, Salamander attribution, link to the GitHub repo
+
+Settings apply immediately and are saved on every change. The bottom navigation is hidden during a session.
 
 ## Internationalization
 

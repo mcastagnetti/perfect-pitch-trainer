@@ -6,6 +6,7 @@ import { defaultSettings } from '@/core/settings';
 import { pitchClassOf, type PitchClass } from '@/core/music/pitch';
 import { createInMemoryRepositories } from '@/storage/in-memory';
 import { useProgressStore } from '@/stores/progress';
+import { useSessionStore } from '@/stores/session';
 import { mountWithApp } from '@/testing/app';
 import { createTestServices, type TestServices } from '@/testing/services';
 import { flushPromises, type VueWrapper } from '@vue/test-utils';
@@ -40,12 +41,12 @@ function heard(services: TestServices): PitchClass {
 }
 
 async function tapStart(wrapper: VueWrapper) {
-  await wrapper.get('button').trigger('click');
+  await wrapper.get('.home__start').trigger('click');
   await flushPromises();
 }
 
 async function answerAll(wrapper: VueWrapper, services: TestServices) {
-  while (wrapper.find('[data-pitch-class]').exists()) {
+  while (useSessionStore().phase !== 'finished') {
     await wrapper.get(`[data-pitch-class="${heard(services)}"]`).trigger('click');
     await vi.advanceTimersByTimeAsync(1000);
   }

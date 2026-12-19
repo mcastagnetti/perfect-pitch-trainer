@@ -35,7 +35,7 @@ describe('session flow with the fake audio engine', () => {
 
   it('Start unlocks audio, opens the session and plays the first note', async () => {
     const { wrapper, services, router } = await startSession(20);
-    expect(services.audio.calls[0]).toEqual({ type: 'unlock' });
+    expect(services.audio.calls.find((call) => call.type !== 'volume')).toEqual({ type: 'unlock' });
     expect(router.currentRoute.value.name).toBe('session');
     expect(wrapper.get('[data-test="progress"]').text()).toBe('1 / 20');
     expect(services.audio.plays).toHaveLength(1);
@@ -122,6 +122,7 @@ describe('session flow with the fake audio engine', () => {
     const { wrapper } = await finishTwoQuestionSession();
     expect(wrapper.get('[data-test="accuracy"]').text()).toBe('50%');
     expect(wrapper.text()).toContain('1 correct out of 2');
+    expect(wrapper.findAll('[data-test="note-accuracy"]')).toHaveLength(2);
   });
 
   it('the summary mascot encourages under 80 % and is happy from 80 %', async () => {
