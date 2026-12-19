@@ -6,6 +6,7 @@ import { addedNote, introductionNotes, nextStage } from '@/core/learning/level-u
 import type { SessionRecord } from '@/core/learning/session';
 import type { Stage } from '@/core/learning/stage';
 import { pickTarget } from '@/core/learning/target';
+import { pickTimbre, timbrePool } from '@/core/learning/timbres';
 import { voiceTarget } from '@/core/learning/voicing';
 import {
   midiNote,
@@ -94,6 +95,8 @@ export const useSessionStore = defineStore('session', () => {
   const introduction = ref<Introduction | null>(null);
   /** Set when a finished session leaves the user qualified (spec 01). */
   const levelUp = ref<LevelUpProposal | null>(null);
+  /** Timbres unlocked by accepting this session's level-up, for the summary. */
+  const timbreUnlocks = ref<Timbre[]>([]);
 
   // Bumped on every question change so stale async continuations do nothing.
   let generation = 0;
@@ -156,7 +159,8 @@ export const useSessionStore = defineStore('session', () => {
     generation += 1;
     const target = pickTarget(progress.stage, progress.noteOrder, progress.history, rng);
     const midiNotes = voiceTarget(target, rng);
-    question.value = { index, target, midiNotes, timbre: 'piano', startedAt: clock() };
+    const timbre = pickTimbre(settings.timbreMode, gamification.unlockedTimbres, rng);
+    question.value = { index, target, midiNotes, timbre, startedAt: clock() };
     feedback.value = null;
     phase.value = 'question';
     void playTracked(midiNotes, question.value.timbre, generation);
@@ -221,9 +225,9 @@ export const useSessionStore = defineStore('session', () => {
     void playEarCleaner(next);
   }
 
-  /** #8: pass the unlocked timbres here so the cleaner notes use them too. */
+  /** The question timbre pool: cleaner notes must not sound like a different instrument set. */
   function earCleanerTimbres(): Timbre[] {
-    return ['piano'];
+    return timbrePool(settings.timbreMode, gamification.unlockedTimbres);
   }
 
   async function playEarCleaner(next: number): Promise<void> {
@@ -256,6 +260,7 @@ export const useSessionStore = defineStore('session', () => {
     if (!levelUp.value) return;
     levelUp.value = null;
     progress.acceptLevelUp();
+    timbreUnlocks.value = gamification.unlockTimbres(progress.stage, progress.noteOrder);
   }
 
   function declineLevelUp(): void {
@@ -292,6 +297,7 @@ export const useSessionStore = defineStore('session', () => {
     isPlaying.value = false;
     introduction.value = null;
     levelUp.value = null;
+    timbreUnlocks.value = [];
     record = null;
   }
 
@@ -372,6 +378,7 @@ export const useSessionStore = defineStore('session', () => {
     isPlaying,
     introduction,
     levelUp,
+    timbreUnlocks,
     progress: progressLabel,
     score,
     start,

@@ -55,3 +55,25 @@ describe('progress store persistence', () => {
     ]);
   });
 });
+
+describe('progress store starting pair', () => {
+  it('reorders the pool and keeps the choice across a reload', async () => {
+    const first = await boot();
+    expect(first.progress.setStartingPair([2, 9])).toBe(true);
+    expect(first.progress.pool).toEqual([2, 9]);
+    await flushPromises();
+    const { progress } = await boot(first.repositories);
+    expect(progress.pool).toEqual([2, 9]);
+    expect(progress.noteOrder).toEqual([2, 9, 0, 6, 3, 4, 10, 7, 1, 11, 5, 8]);
+  });
+
+  it('refuses once a note was added', async () => {
+    const { progress } = await boot(
+      createInMemoryRepositories({
+        progress: { ...initialProgress(), stage: { voices: 1, poolSize: 3 } },
+      }),
+    );
+    expect(progress.setStartingPair([2, 9])).toBe(false);
+    expect(progress.pool).toEqual([0, 6, 9]);
+  });
+});

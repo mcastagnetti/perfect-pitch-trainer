@@ -136,3 +136,42 @@ describe('HomeView', () => {
     });
   });
 });
+
+describe('HomeView progress wheel', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function mountAt(
+    stage: { voices: 1 | 2 | 3; poolSize: number },
+    locale: 'en' | 'fr' = 'en',
+  ) {
+    const repositories = createInMemoryRepositories({
+      progress: { ...initialProgress(), stage },
+    });
+    const { wrapper } = await mountWithApp(HomeView, {
+      locale,
+      services: createTestServices({ repositories }),
+    });
+    await flushPromises();
+    return wrapper;
+  }
+
+  it('shows the compact wheel with the stage label', async () => {
+    const wrapper = await mountAt({ voices: 1, poolSize: 4 });
+    expect(wrapper.find('[data-test="progress-wheel"]').exists()).toBe(true);
+    expect(wrapper.get('[data-test="stage-label"]').text()).toBe('4 notes');
+    expect(wrapper.get('[data-test="mastered-count"]').text()).toBe('3 mastered');
+  });
+
+  it('labels polyphonic stages with the voice count', async () => {
+    const wrapper = await mountAt({ voices: 2, poolSize: 6 });
+    expect(wrapper.get('[data-test="stage-label"]').text()).toBe('2 voices, 6 notes');
+  });
+
+  it('translates the stage label', async () => {
+    const wrapper = await mountAt({ voices: 3, poolSize: 4 }, 'fr');
+    expect(wrapper.get('[data-test="stage-label"]').text()).toBe('3 voix, 4 notes');
+    expect(wrapper.get('[data-test="mastered-count"]').text()).toBe('0 maîtrisée');
+  });
+});

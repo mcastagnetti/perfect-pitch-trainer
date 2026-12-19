@@ -1,3 +1,4 @@
+import { midiNote, type PitchClass } from '@/core/music/pitch';
 import { useServices } from '@/services';
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
@@ -30,5 +31,11 @@ export const useAudioStore = defineStore('audio', () => {
     return unlocked;
   }
 
-  return { status, unlock };
+  /** Plays one piano note outside any exercise (volume check). Call synchronously from a tap. */
+  async function previewNote(pitchClass: PitchClass): Promise<void> {
+    await unlock();
+    await audio.play([midiNote(pitchClass, 4)], 'piano');
+  }
+
+  return { status, unlock, previewNote };
 });

@@ -5,7 +5,6 @@
   "home": {
     "title": "ChromaTone",
     "tagline": "Entraîne ton oreille absolue, quelques minutes par jour.",
-    "stage": "{count} notes",
     "start": "Commencer",
     "loading": "Chargement des sons…",
     "audioError": "Les sons n'ont pas pu être chargés. Vérifie ta connexion et recharge la page."
@@ -53,7 +52,9 @@
     "noteAccuracyLabel": "Précision de la session",
     "notHeard": "Pas entendue",
     "fragile": "Fragile",
-    "fragileHint": "Les notes fragiles reviennent plus souvent jusqu'à ce qu'elles soient de nouveau solides."
+    "fragileHint": "Les notes fragiles reviennent plus souvent jusqu'à ce qu'elles soient de nouveau solides.",
+    "timbreUnlocked": "Nouveau son débloqué : {timbre}",
+    "timbreUnlockedHint": "Il rejoint le mélange de sons utilisé par tes questions."
   },
   "streak": {
     "label": "Série",
@@ -196,6 +197,11 @@
     "sound": {
       "title": "Son et ressenti",
       "volume": "Volume",
+      "timbre": "Son",
+      "timbreHint": "Le mélange pioche parmi tous les sons débloqués. D'autres sons se débloquent quand tu maîtrises des notes.",
+      "timbreModes": {
+        "mix": "Mélange"
+      },
       "feedbackSounds": "Sons de retour",
       "feedbackSoundsHint": "Un court son quand tu réponds.",
       "haptics": "Vibrations",
@@ -211,7 +217,49 @@
       "title": "Ancres",
       "placeholder": "Début d'une chanson que tu connais"
     },
-    "about": "À propos de ChromaTone"
+    "about": "À propos de ChromaTone",
+    "startingPair": {
+      "title": "Paire de départ",
+      "label": "Paire de départ : {first} et {second}",
+      "hint": "Les deux premières notes que tu apprends. Touche une note pour l'échanger.",
+      "locked": "Verrouillée dès que tu ajoutes une troisième note, pour garder ta progression cohérente."
+    },
+    "data": {
+      "title": "Données",
+      "export": "Exporter une sauvegarde",
+      "exportHint": "Télécharge toute ta progression dans un fichier.",
+      "exportButton": "Exporter",
+      "import": "Importer une sauvegarde",
+      "importHint": "Restaure depuis un fichier.",
+      "importButton": "Choisir",
+      "reset": "Tout réinitialiser",
+      "resetHint": "Supprime tout ce qui est stocké sur cet appareil.",
+      "resetButton": "Réinitialiser",
+      "importTitle": "Remplacer tes données par cette sauvegarde ?",
+      "importMessage": "{summary}. Tout ce qui est actuellement sur cet appareil sera remplacé.",
+      "summary": "{sessions}, {answers}, niveau {stage}, exportée le {date}",
+      "sessionCount": "{n} session | {n} session | {n} sessions",
+      "answerCount": "{n} réponse | {n} réponse | {n} réponses",
+      "stage": "{voices} / {notes}",
+      "voiceCount": "{n} voix | {n} voix | {n} voix",
+      "noteCount": "{n} note | {n} note | {n} notes",
+      "importConfirm": "Remplacer mes données",
+      "importCancel": "Garder mes données",
+      "importDone": "Sauvegarde importée.",
+      "resetTitle": "Supprimer toutes tes données ?",
+      "resetMessage": "Cela supprime définitivement tes sessions et réponses, ta progression et ton niveau, tes badges et ta série, et tes réglages, sur cet appareil uniquement. Exporte d'abord une sauvegarde si tu veux les garder.",
+      "resetConfirm": "Tout supprimer",
+      "resetCancel": "Garder mes données",
+      "resetDone": "Toutes les données ont été supprimées.",
+      "failed": "Un problème est survenu pendant l'enregistrement. Réessaie.",
+      "errors": {
+        "notJson": "Ce fichier n'est pas une sauvegarde ChromaTone (ce n'est pas du JSON valide).",
+        "notChromatone": "Ce fichier n'est pas une sauvegarde ChromaTone.",
+        "invalidVersion": "Cette sauvegarde n'a pas de numéro de version valide.",
+        "newer": "Cette sauvegarde vient d'une version plus récente de ChromaTone (données en version {version}, cette appli gère jusqu'à la {supported}). Mets l'appli à jour et réessaie.",
+        "invalidShape": "Ce fichier de sauvegarde est abîmé ou incomplet ({path})."
+      }
+    }
   },
   "about": {
     "title": "À propos",
@@ -223,5 +271,62 @@
     "attributionTitle": "Sons de piano",
     "attribution": "Échantillons de piano : Salamander Grand Piano par Alexander Holm, sous licence CC-BY 3.0.",
     "attributionLink": "Licence CC-BY 3.0"
+  },
+  "onboarding": {
+    "step": "Étape {current} sur {total}",
+    "next": "Suivant",
+    "back": "Retour",
+    "welcome": {
+      "title": "Bienvenue dans ChromaTone",
+      "bubble": "Salut ! Je suis ton diapason, et je vais entraîner ton oreille avec toi.",
+      "body": "L'oreille absolue, c'est nommer une note dès qu'on l'entend, sans référence. Avec quelques minutes par jour, ça s'apprend.",
+      "language": "Langue"
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "startTitle": "On commence à 2 notes",
+      "startBody": "Tu apprends d'abord à distinguer seulement deux notes.",
+      "growTitle": "Une de plus à 90 %",
+      "growBody": "Dès 90 % de réussite, une nouvelle note rejoint le groupe.",
+      "minutes": "2 min",
+      "dailyTitle": "Un peu chaque jour",
+      "dailyBody": "Les séances courtes valent mieux que les longues. Tu ne perds jamais ton niveau."
+    },
+    "setup": {
+      "title": "Réglons tout ça",
+      "volumeTitle": "Test du volume",
+      "volumeHint": "Active le son de ton appareil, puis joue une note.",
+      "play": "Jouer une note",
+      "heard": "Je l'entends",
+      "heardDone": "Super, je l'entends !",
+      "notation": "Noms des notes",
+      "pairTitle": "Paire de départ (facultatif)",
+      "pairHint": "Tu commences avec {first} et {second}. Tu pourras la changer dans les réglages tant que tu n'as pas ajouté de troisième note.",
+      "choosePair": "Choisir ma propre paire",
+      "useDefault": "Garder la paire par défaut",
+      "start": "Commencer ma première séance"
+    }
+  },
+  "wheel": {
+    "label": "Progression",
+    "aria": "Roue de progression, {voices}. Maîtrisées : {mastered}. En entraînement : {training}. Fragiles : {fragile}.",
+    "voices": "1 voix | {n} voix",
+    "none": "aucune",
+    "stageLabel": "Niveau actuel",
+    "stageSingle": "{count} notes",
+    "stagePoly": "{voices} voix, {count} notes",
+    "masteredCount": "0 maîtrisée | 1 maîtrisée | {n} maîtrisées",
+    "legend": {
+      "out": "Hors du lot",
+      "pool": "En entraînement",
+      "mastered": "Maîtrisée",
+      "fragile": "Fragile"
+    }
+  },
+  "timbres": {
+    "piano": "Piano",
+    "triangle": "Triangle",
+    "sawtooth": "Dent de scie",
+    "sine": "Sinus"
   }
 }

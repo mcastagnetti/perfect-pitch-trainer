@@ -1,6 +1,10 @@
 import { localDay, type Day } from '@/core/gamification/days';
 import { initialGamificationState, type GamificationState } from '@/core/gamification/state';
 import { checkMissedDays, countDay, type StreakNotice } from '@/core/gamification/streak';
+import type { Stage } from '@/core/learning/stage';
+import { unlockedTimbresFor } from '@/core/learning/timbres';
+import type { PitchClass } from '@/core/music/pitch';
+import { TIMBRES, type Timbre } from '@/core/music/timbre';
 import { useServices } from '@/services';
 import { defineStore } from 'pinia';
 import { computed, reactive, ref, toRefs, watch } from 'vue';
@@ -51,7 +55,8 @@ export const useGamificationStore = defineStore('gamification', () => {
       repositories.gamification.get(),
       repositories.sessions.all(),
     ]);
-    if (saved) Object.assign(state, saved);
+    // Nothing saved means a fresh state, which a reload after a reset relies on.
+    Object.assign(state, saved ?? initialGamificationState());
     const counts: Record<Day, number> = {};
     for (const session of sessions) {
       if (session.completed) counts[session.day] = (counts[session.day] ?? 0) + 1;
@@ -92,6 +97,21 @@ export const useGamificationStore = defineStore('gamification', () => {
     return lastSession.value;
   }
 
+  /**
+   * Adds the timbres the progress deserves (spec 03) and returns the new ones, in `TIMBRES` order.
+   * Unlocks are never taken back.
+   */
+  function unlockTimbres(stage: Stage, order: readonly PitchClass[]): Timbre[] {
+    const deserved = unlockedTimbresFor(stage, order);
+    const added = deserved.filter((timbre) => !state.unlockedTimbres.includes(timbre));
+    if (added.length > 0) {
+      state.unlockedTimbres = TIMBRES.filter(
+        (timbre) => state.unlockedTimbres.includes(timbre) || added.includes(timbre),
+      );
+    }
+    return added;
+  }
+
   function currentDay(): Day {
     return localDay(new Date(clock()));
   }
@@ -109,5 +129,6 @@ export const useGamificationStore = defineStore('gamification', () => {
     refresh,
     dismissNotice,
     recordCompletedSession,
+    unlockTimbres,
   };
 });

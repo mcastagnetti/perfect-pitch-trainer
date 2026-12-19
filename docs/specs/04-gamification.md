@@ -45,7 +45,9 @@ Segment states for the current voice count:
 | Mastered | Filled with the note color |
 | Fragile | Filled, with a small warning dot |
 
-Three concentric rings show 1, 2 and 3 voices. Inner rings stay grey until polyphony is reached.
+Three concentric rings show 1, 2 and 3 voices, the outer ring being 1 voice. Rings above the current voice count stay grey until polyphony is reached. Rings below it show every note as mastered. Fragile notes are flagged on the current ring only, and a fragile pool note shows as fragile whether or not it is mastered.
+
+Color is never the only carrier: note names are written around the wheel, states differ by fill, outline and dot, and the wheel has a text alternative listing the notes by state. Pure logic: `masteredNotes` and `progressWheel` in `src/core/learning`.
 
 ## Badges
 

@@ -5,7 +5,6 @@
   "home": {
     "title": "ChromaTone",
     "tagline": "Train your perfect pitch, a few minutes a day.",
-    "stage": "{count} notes",
     "start": "Start",
     "loading": "Loading sounds…",
     "audioError": "The sounds could not be loaded. Check your connection and reload the page."
@@ -53,7 +52,9 @@
     "noteAccuracyLabel": "Session accuracy",
     "notHeard": "Not heard",
     "fragile": "Fragile",
-    "fragileHint": "Fragile notes come up more often until they are solid again."
+    "fragileHint": "Fragile notes come up more often until they are solid again.",
+    "timbreUnlocked": "New sound unlocked: {timbre}",
+    "timbreUnlockedHint": "It now joins the mix of sounds your questions use."
   },
   "streak": {
     "label": "Streak",
@@ -196,6 +197,11 @@
     "sound": {
       "title": "Sound and feel",
       "volume": "Volume",
+      "timbre": "Sound",
+      "timbreHint": "The mix draws from every sound you unlocked. More sounds unlock as you master notes.",
+      "timbreModes": {
+        "mix": "Mix"
+      },
       "feedbackSounds": "Feedback sounds",
       "feedbackSoundsHint": "A short sound when you answer.",
       "haptics": "Haptics",
@@ -211,7 +217,49 @@
       "title": "Anchors",
       "placeholder": "First note of a song you know"
     },
-    "about": "About ChromaTone"
+    "about": "About ChromaTone",
+    "startingPair": {
+      "title": "Starting pair",
+      "label": "Starting pair: {first} and {second}",
+      "hint": "The two notes you learn first. Tap a note to swap it in.",
+      "locked": "Locked once you add a third note, so your progress stays consistent."
+    },
+    "data": {
+      "title": "Data",
+      "export": "Export a backup",
+      "exportHint": "Download all your progress as a file.",
+      "exportButton": "Export",
+      "import": "Import a backup",
+      "importHint": "Restore from a backup file.",
+      "importButton": "Choose",
+      "reset": "Reset all data",
+      "resetHint": "Delete everything stored on this device.",
+      "resetButton": "Reset",
+      "importTitle": "Replace your data with this backup?",
+      "importMessage": "{summary}. Everything currently on this device will be replaced.",
+      "summary": "{sessions}, {answers}, stage {stage}, exported on {date}",
+      "sessionCount": "{n} sessions | {n} session | {n} sessions",
+      "answerCount": "{n} answers | {n} answer | {n} answers",
+      "stage": "{voices} / {notes}",
+      "voiceCount": "{n} voices | {n} voice | {n} voices",
+      "noteCount": "{n} notes | {n} note | {n} notes",
+      "importConfirm": "Replace my data",
+      "importCancel": "Keep my data",
+      "importDone": "Backup imported.",
+      "resetTitle": "Delete all your data?",
+      "resetMessage": "This permanently deletes your sessions and answers, your progress and level, your badges and streak, and your settings, on this device only. Export a backup first if you want to keep them.",
+      "resetConfirm": "Delete everything",
+      "resetCancel": "Keep my data",
+      "resetDone": "All data deleted.",
+      "failed": "Something went wrong while saving. Try again.",
+      "errors": {
+        "notJson": "This file is not a ChromaTone backup (it is not valid JSON).",
+        "notChromatone": "This file is not a ChromaTone backup.",
+        "invalidVersion": "This backup has no valid version number.",
+        "newer": "This backup comes from a newer version of ChromaTone (data version {version}, this app supports up to {supported}). Update the app and try again.",
+        "invalidShape": "This backup file is damaged or incomplete ({path})."
+      }
+    }
   },
   "about": {
     "title": "About",
@@ -223,5 +271,62 @@
     "attributionTitle": "Piano sounds",
     "attribution": "Piano samples: Salamander Grand Piano by Alexander Holm, licensed under CC-BY 3.0.",
     "attributionLink": "CC-BY 3.0 license"
+  },
+  "onboarding": {
+    "step": "Step {current} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "welcome": {
+      "title": "Welcome to ChromaTone",
+      "bubble": "Hi! I'm your tuning fork, and I'll train your ears with you.",
+      "body": "Absolute pitch means naming a note the moment you hear it, with no reference. With a few minutes a day, it can be learned.",
+      "language": "Language"
+    },
+    "how": {
+      "title": "How it works",
+      "startTitle": "Start with 2 notes",
+      "startBody": "Learn to tell just two notes apart first.",
+      "growTitle": "Add one at 90 %",
+      "growBody": "When you hit 90 % accuracy, a new note joins in.",
+      "minutes": "2 min",
+      "dailyTitle": "A little every day",
+      "dailyBody": "Short sessions beat long ones. You never lose your level."
+    },
+    "setup": {
+      "title": "Let's get set up",
+      "volumeTitle": "Volume check",
+      "volumeHint": "Unmute your device, then play a note.",
+      "play": "Play a note",
+      "heard": "I can hear it",
+      "heardDone": "Great, I can hear it!",
+      "notation": "Note names",
+      "pairTitle": "Starting pair (optional)",
+      "pairHint": "You begin with {first} and {second}. Change it in Settings until you add a third note.",
+      "choosePair": "Choose my own pair",
+      "useDefault": "Keep the default pair",
+      "start": "Start my first session"
+    }
+  },
+  "wheel": {
+    "label": "Progress",
+    "aria": "Progress wheel, {voices}. Mastered: {mastered}. In training: {training}. Fragile: {fragile}.",
+    "voices": "1 voice | {n} voices",
+    "none": "none",
+    "stageLabel": "Current stage",
+    "stageSingle": "{count} notes",
+    "stagePoly": "{voices} voices, {count} notes",
+    "masteredCount": "{n} mastered",
+    "legend": {
+      "out": "Not in pool",
+      "pool": "In training",
+      "mastered": "Mastered",
+      "fragile": "Fragile"
+    }
+  },
+  "timbres": {
+    "piano": "Piano",
+    "triangle": "Triangle",
+    "sawtooth": "Sawtooth",
+    "sine": "Sine"
   }
 }

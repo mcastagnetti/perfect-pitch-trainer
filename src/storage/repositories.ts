@@ -8,6 +8,8 @@ import type { Settings } from '@/core/settings';
 export interface SingletonRepository<T> {
   get(): Promise<T | null>;
   save(value: T): Promise<void>;
+  /** Back to the never-saved state. */
+  clear(): Promise<void>;
 }
 
 export type SettingsRepository = SingletonRepository<Settings>;
@@ -22,6 +24,8 @@ export interface AnswerRepository {
   all(): Promise<AnswerRecord[]>;
   /** Oldest first. */
   bySession(sessionId: string): Promise<AnswerRecord[]>;
+  /** Import and reset only. All or nothing: rejects, leaving the old records, on a duplicate id. */
+  replaceAll(records: readonly AnswerRecord[]): Promise<void>;
 }
 
 export interface SessionRepository {
@@ -32,6 +36,8 @@ export interface SessionRepository {
   all(): Promise<SessionRecord[]>;
   /** Oldest first. `day` is YYYY-MM-DD. */
   byDay(day: string): Promise<SessionRecord[]>;
+  /** Import and reset only. All or nothing. */
+  replaceAll(records: readonly SessionRecord[]): Promise<void>;
 }
 
 /**

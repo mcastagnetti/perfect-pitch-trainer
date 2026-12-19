@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import MascotBubble from '@/components/MascotBubble.vue';
 import SessionNoteAccuracy from '@/components/SessionNoteAccuracy.vue';
+import TimbreUnlockNotice from '@/components/TimbreUnlockNotice.vue';
 import SummaryStreak from '@/components/gamification/SummaryStreak.vue';
 import { useMascot } from '@/composables/useMascot';
 import { summarySituation, type MascotSituation } from '@/core/mascot/mascot';
@@ -46,6 +47,7 @@ const accuracy = computed(() =>
         t('summary.detail', { correct: score.correct, answered: score.answered })
       }}</span>
     </div>
+    <TimbreUnlockNotice />
     <SessionNoteAccuracy />
     <SummaryStreak />
     <div class="summary__actions">

@@ -4,6 +4,7 @@ import SettingRow from './SettingRow.vue';
 
 defineProps<{
   label: string;
+  description?: string;
   modelValue: T;
   options: { value: T; label: string }[];
 }>();
@@ -13,7 +14,7 @@ const name = useId();
 </script>
 
 <template>
-  <SettingRow :label="label" stacked>
+  <SettingRow :label="label" :description="description" stacked>
     <template #default="{ labelId }">
       <span class="choice" role="radiogroup" :aria-labelledby="labelId">
         <label v-for="option in options" :key="option.value" class="choice__option">
@@ -36,13 +37,15 @@ const name = useId();
 .choice {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
+/* Wraps past 3 options at 375 px (timbre choice). */
 .choice__option {
   position: relative;
   display: flex;
-  flex: 1;
+  flex: 1 1 5.5rem;
 }
 
 .choice__input {

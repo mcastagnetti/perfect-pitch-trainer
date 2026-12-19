@@ -1,7 +1,7 @@
 import type { EarCleanerPlan } from '@/core/music/ear-cleaner';
 import { midiToScientific, type MidiNote } from '@/core/music/pitch';
 import type { Timbre } from '@/core/music/timbre';
-import type { Noise, NoiseSynth, Sampler } from 'tone';
+import type { Noise, NoiseSynth } from 'tone';
 import { TARGET_DURATION_MS, type AudioEngine, type FeedbackCue } from './engine';
 
 type ToneModule = typeof import('tone');
@@ -30,9 +30,29 @@ const NOISE_FADE_S = 0.15;
 /** Pink noise is much louder than a piano note at the same gain. */
 const NOISE_VOLUME_DB = -22;
 
+type SynthTimbre = Exclude<Timbre, 'piano'>;
+
+/** Spec 03: attack 10 ms, decay 100 ms, sustain 0.7, release 400 ms. */
+const SYNTH_ENVELOPE = { attack: 0.01, decay: 0.1, sustain: 0.7, release: 0.4 };
+/**
+ * Levels matched to the piano samples: sawtooth about 8 dB under the triangle, sine about 4 dB
+ * over it (spec 03). Estimated from harmonic content; tune by ear on a device.
+ */
+const SYNTH_VOLUME_DB: Record<SynthTimbre, number> = {
+  triangle: -10,
+  sawtooth: -18,
+  sine: -6,
+};
+
+/** The part of Sampler and PolySynth the engine uses. */
+interface Instrument {
+  triggerAttackRelease(notes: string[], duration: number, time: number, velocity?: number): unknown;
+  releaseAll(): unknown;
+}
+
 interface Loaded {
   tone: ToneModule;
-  piano: Sampler;
+  instruments: Record<Timbre, Instrument>;
   cues: Record<FeedbackCue, NoiseSynth>;
   cleanerNoise: Noise;
 }
@@ -60,7 +80,7 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
     }).toDestination();
     loaded = {
       tone,
-      piano,
+      instruments: { piano, ...createSynths(tone) },
       cues: createCues(tone),
       cleanerNoise: new tone.Noise({
         type: 'pink',
@@ -88,11 +108,10 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
     },
 
     play(notes: readonly MidiNote[], timbre: Timbre, durationMs = TARGET_DURATION_MS) {
-      const { tone, piano } = requireLoaded();
-      if (timbre !== 'piano') throw new Error(`Timbre ${timbre} is not supported yet`);
+      const { tone, instruments } = requireLoaded();
       // Linear gain per note: a chord never sounds louder than a single note (spec 03).
       const velocity = 1 / Math.max(notes.length, 1);
-      piano.triggerAttackRelease(
+      instruments[timbre].triggerAttackRelease(
         notes.map(midiToScientific),
         durationMs / 1000,
         tone.now(),
@@ -102,13 +121,11 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
     },
 
     playEarCleaner(plan: EarCleanerPlan) {
-      const { tone, piano, cleanerNoise } = requireLoaded();
+      const { tone, instruments, cleanerNoise } = requireLoaded();
       const now = tone.now();
       if (plan.mode === 'notes') {
         for (const note of plan.notes) {
-          if (note.timbre !== 'piano')
-            throw new Error(`Timbre ${note.timbre} is not supported yet`);
-          piano.triggerAttackRelease(
+          instruments[note.timbre].triggerAttackRelease(
             [midiToScientific(note.midi)],
             note.durationMs / 1000,
             now + note.startMs / 1000,
@@ -137,7 +154,7 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
 
     stopAll() {
       if (!loaded) return;
-      loaded.piano.releaseAll();
+      for (const instrument of Object.values(loaded.instruments)) instrument.releaseAll();
       if (noiseEnd > loaded.tone.now()) loaded.cleanerNoise.stop();
     },
   };
@@ -145,6 +162,16 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
 
 function applyVolume({ tone }: Loaded, volume: number): void {
   tone.getDestination().volume.value = volume <= 0 ? -Infinity : tone.gainToDb(volume);
+}
+
+function createSynths(tone: ToneModule): Record<SynthTimbre, Instrument> {
+  const synth = (type: SynthTimbre) =>
+    new tone.PolySynth(tone.Synth, {
+      oscillator: { type },
+      envelope: SYNTH_ENVELOPE,
+      volume: SYNTH_VOLUME_DB[type],
+    }).toDestination();
+  return { triangle: synth('triangle'), sawtooth: synth('sawtooth'), sine: synth('sine') };
 }
 
 /** Filtered noise bursts: a soft high click for correct, a soft low thud for wrong. */

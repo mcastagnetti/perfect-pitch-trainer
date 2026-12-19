@@ -113,4 +113,47 @@ describe.each(implementations)('%s repositories', (_, create) => {
     expect(await repos.sessions.all()).toEqual([older, ended, second]);
     expect(await repos.sessions.byDay('2026-01-02')).toEqual([ended, second]);
   });
+  it('clears a single record', async () => {
+    const repos = create();
+    await repos.settings.save(defaultSettings('en'));
+    await repos.progress.save(initialProgress());
+    await repos.gamification.save(initialGamificationState());
+    await repos.settings.clear();
+    await repos.progress.clear();
+    await repos.gamification.clear();
+    expect(await repos.settings.get()).toBeNull();
+    expect(await repos.progress.get()).toBeNull();
+    expect(await repos.gamification.get()).toBeNull();
+  });
+
+  it('replaces all answers, and can empty them', async () => {
+    const repos = create();
+    await repos.answers.add(makeAnswer({ id: 'old' }));
+    const replacement = [
+      makeAnswer({ id: 'b', answeredAt: '2026-02-01T10:00:00.000Z' }),
+      makeAnswer({ id: 'a', answeredAt: '2026-01-01T10:00:00.000Z' }),
+    ];
+    await repos.answers.replaceAll(replacement);
+    expect((await repos.answers.all()).map((r) => r.id)).toEqual(['a', 'b']);
+    await repos.answers.replaceAll([]);
+    expect(await repos.answers.all()).toEqual([]);
+  });
+
+  it('replaces all sessions, and can empty them', async () => {
+    const repos = create();
+    await repos.sessions.save(makeSession({ id: 'old' }));
+    await repos.sessions.replaceAll([makeSession({ id: 'new', day: '2026-01-05' })]);
+    expect((await repos.sessions.all()).map((r) => r.id)).toEqual(['new']);
+    expect(await repos.sessions.byDay('2026-01-05')).toHaveLength(1);
+    await repos.sessions.replaceAll([]);
+    expect(await repos.sessions.all()).toEqual([]);
+  });
+
+  it('keeps the old answers when a replacement fails', async () => {
+    const repos = create();
+    await repos.answers.add(makeAnswer({ id: 'keep' }));
+    const duplicates = [makeAnswer({ id: 'x' }), makeAnswer({ id: 'x' })];
+    await expect(repos.answers.replaceAll(duplicates)).rejects.toThrow();
+    expect((await repos.answers.all()).map((r) => r.id)).toEqual(['keep']);
+  });
 });

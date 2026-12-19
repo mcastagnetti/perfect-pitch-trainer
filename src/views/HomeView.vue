@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import HomeStreak from '@/components/gamification/HomeStreak.vue';
 import MascotBubble from '@/components/MascotBubble.vue';
+import HomeProgress from '@/components/wheel/HomeProgress.vue';
 import { useMascot } from '@/composables/useMascot';
 import { useAudioStore } from '@/stores/audio';
 import { useGamificationStore } from '@/stores/gamification';
-import { useProgressStore } from '@/stores/progress';
 import { useSessionStore } from '@/stores/session';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -13,7 +13,6 @@ import { useRouter } from 'vue-router';
 const { t } = useI18n();
 const router = useRouter();
 const audio = useAudioStore();
-const progress = useProgressStore();
 const session = useSessionStore();
 const starting = ref(false);
 const mascot = useMascot();
@@ -44,7 +43,6 @@ async function start(): Promise<void> {
     <div class="home__intro">
       <h1 class="home__title">{{ t('home.title') }}</h1>
       <p class="home__tagline">{{ t('home.tagline') }}</p>
-      <p class="home__stage">{{ t('home.stage', { count: progress.pool.length }) }}</p>
     </div>
     <MascotBubble
       class="home__mascot"
@@ -53,6 +51,7 @@ async function start(): Promise<void> {
       :size="168"
     />
     <HomeStreak />
+    <HomeProgress />
     <div class="home__actions">
       <p v-if="audio.status === 'error'" class="home__error" role="alert">
         {{ t('home.audioError') }}
@@ -104,17 +103,6 @@ async function start(): Promise<void> {
 
 .home__mascot {
   align-self: center;
-}
-
-.home__stage {
-  align-self: center;
-  margin: 0;
-  padding: var(--space-1) var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-bold);
 }
 
 .home__actions {

@@ -26,13 +26,16 @@ function singleton<T>(initial: T | undefined): SingletonRepository<T> {
     save: async (value) => {
       stored = copyRecord(value);
     },
+    clear: async () => {
+      stored = null;
+    },
   };
 }
 
 /** Same behavior as IndexedDB, kept in a plain object. For tests. */
 export function createInMemoryRepositories(seed: InMemorySeed = {}): Repositories {
-  const answers = new Map((seed.answers ?? []).map((r) => [r.id, copyRecord(r)]));
-  const sessions = new Map((seed.sessions ?? []).map((r) => [r.id, copyRecord(r)]));
+  let answers = new Map((seed.answers ?? []).map((r) => [r.id, copyRecord(r)]));
+  let sessions = new Map((seed.sessions ?? []).map((r) => [r.id, copyRecord(r)]));
 
   const sortedAnswers = () => [...answers.values()].sort(byAnsweredAt).map(copyRecord);
   const sortedSessions = () => [...sessions.values()].sort(byStartedAt).map(copyRecord);
@@ -48,6 +51,11 @@ export function createInMemoryRepositories(seed: InMemorySeed = {}): Repositorie
       },
       all: async () => sortedAnswers(),
       bySession: async (sessionId) => sortedAnswers().filter((r) => r.sessionId === sessionId),
+      replaceAll: async (records) => {
+        const next = new Map(records.map((r) => [r.id, copyRecord(r)]));
+        if (next.size !== records.length) throw new Error('Duplicate answer id');
+        answers = next;
+      },
     },
     sessions: {
       save: async (record) => {
@@ -59,6 +67,9 @@ export function createInMemoryRepositories(seed: InMemorySeed = {}): Repositorie
       },
       all: async () => sortedSessions(),
       byDay: async (day) => sortedSessions().filter((r) => r.day === day),
+      replaceAll: async (records) => {
+        sessions = new Map(records.map((r) => [r.id, copyRecord(r)]));
+      },
     },
   };
 }

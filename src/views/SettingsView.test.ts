@@ -1,3 +1,4 @@
+import { initialGamificationState } from '@/core/gamification/state';
 import { defaultSettings } from '@/core/settings';
 import { createInMemoryRepositories } from '@/storage/in-memory';
 import { useSettingsStore } from '@/stores/settings';
@@ -83,6 +84,28 @@ describe('SettingsView', () => {
     expect(settings.earCleaner).toBe('noise');
     await cleaner.get('input[value="off"]').setValue(true);
     expect(settings.earCleaner).toBe('off');
+  });
+
+  it('offers the mix and each unlocked timbre, and stores the choice', async () => {
+    const repositories = createInMemoryRepositories({
+      settings: defaultSettings('en'),
+      gamification: { ...initialGamificationState(), unlockedTimbres: ['piano', 'triangle'] },
+    });
+    const { wrapper, pinia } = await mountWithApp(SettingsView, {
+      services: createTestServices({ repositories }),
+    });
+    const settings = useSettingsStore(pinia);
+    const mode = row(wrapper, 'timbre-mode');
+    expect(mode.findAll('input').map((i) => i.attributes('value'))).toEqual([
+      'mix',
+      'piano',
+      'triangle',
+    ]);
+    expect(mode.get('input[value="mix"]').element).toHaveProperty('checked', true);
+    await mode.get('input[value="triangle"]').setValue(true);
+    expect(settings.timbreMode).toEqual({ kind: 'forced', timbre: 'triangle' });
+    await mode.get('input[value="mix"]').setValue(true);
+    expect(settings.timbreMode).toEqual({ kind: 'progressive' });
   });
 
   it('sets the volume from the slider', async () => {

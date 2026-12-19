@@ -2,6 +2,7 @@ import { createAppI18n, type AppLocale } from '@/i18n';
 import { createAppRouter } from '@/router';
 import { SERVICES_KEY } from '@/services';
 import { loadPersistedStores } from '@/stores/load';
+import { useSettingsStore } from '@/stores/settings';
 import { mount, type ComponentMountingOptions } from '@vue/test-utils';
 import type { Component } from 'vue';
 import { createMemoryHistory } from 'vue-router';
@@ -13,6 +14,8 @@ export interface MountWithAppOptions {
   locale?: AppLocale;
   /** Initial route; the real routes are used. */
   route?: string;
+  /** Skips the first-launch redirect. Default true; pass false to test onboarding. */
+  onboardingDone?: boolean;
 }
 
 /**
@@ -21,11 +24,17 @@ export interface MountWithAppOptions {
  */
 export async function mountWithApp<C extends Component>(
   component: C,
-  { services = createTestServices(), locale = 'en', route = '/' }: MountWithAppOptions = {},
+  {
+    services = createTestServices(),
+    locale = 'en',
+    route = '/',
+    onboardingDone = true,
+  }: MountWithAppOptions = {},
   mountOptions: ComponentMountingOptions<C> = {},
 ) {
   const { pinia } = createTestPinia(services);
   await loadPersistedStores(pinia);
+  if (onboardingDone) useSettingsStore(pinia).onboardingDone = true;
   const router = createAppRouter(createMemoryHistory());
   await router.push(route);
   await router.isReady();
