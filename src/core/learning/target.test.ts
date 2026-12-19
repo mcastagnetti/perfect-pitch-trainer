@@ -86,3 +86,55 @@ describe('pickTarget, weights', () => {
     expect(counts.get(10)).toBeGreaterThan(1.5 * (counts.get(0) ?? 0));
   });
 });
+
+describe('pickTarget, polyphony', () => {
+  function simulateChords(stage: Stage, count: number, seed = 1): PitchClass[][] {
+    const rng = createRng(seed);
+    const history: AnswerRecord[] = [];
+    for (let i = 0; i < count; i++) {
+      const target = pickTarget(stage, DEFAULT_NOTE_ORDER, history, rng);
+      history.push(makeAnswer({ stage, target, answer: target }));
+    }
+    return history.map((r) => r.target);
+  }
+
+  it.each([2, 3] as const)('draws %i distinct pool notes, chromatically sorted', (voices) => {
+    const stage: Stage = { voices, poolSize: 5 };
+    const notes = pool(DEFAULT_NOTE_ORDER, stage);
+    const chords = simulateChords(stage, 500);
+    for (const chord of chords) {
+      expect(chord).toHaveLength(voices);
+      expect(new Set(chord).size).toBe(voices);
+      expect(chord.every((pc) => notes.includes(pc))).toBe(true);
+      expect(chord).toEqual([...chord].sort((a, b) => a - b));
+    }
+    expect(new Set(chords.flat())).toEqual(new Set(notes));
+  });
+
+  it.each([2, 3] as const)('never plays the same %i-note chord twice in a row', (voices) => {
+    const chords = simulateChords({ voices, poolSize: 4 }, 2000).map((c) => c.join());
+    expect(chords.some((c, i) => i > 0 && c === chords[i - 1])).toBe(false);
+  });
+
+  it('gives up after 10 redraws when the chord keeps coming out identical', () => {
+    // Pool C F♯ A D♯: rng 0 always draws C then F♯.
+    const stage: Stage = { voices: 2, poolSize: 4 };
+    const previous = [makeAnswer({ stage, target: [0, 6], answer: [0, 6] })];
+    let calls = 0;
+    const lowest = () => {
+      calls += 1;
+      return 0;
+    };
+    expect(pickTarget(stage, DEFAULT_NOTE_ORDER, previous, lowest)).toEqual([0, 6]);
+    expect(calls).toBe(2 * 11);
+  });
+
+  it('draws without replacement using the note weights', () => {
+    // Pool C F♯ A D♯ (newest, weight 2): total 5, then 3 once D♯ is drawn.
+    const stage: Stage = { voices: 2, poolSize: 4 };
+    const draws = [0.9, 0.5];
+    let i = 0;
+    const rng = () => draws[i++ % draws.length]!;
+    expect(pickTarget(stage, DEFAULT_NOTE_ORDER, [], rng)).toEqual([3, 6]);
+  });
+});
