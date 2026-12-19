@@ -1,12 +1,18 @@
 <script setup lang="ts">
+import MascotBubble from '@/components/MascotBubble.vue';
+import { useMascot } from '@/composables/useMascot';
+import { summarySituation } from '@/core/mascot/mascot';
 import type { Score } from '@/core/learning/answer';
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{ score: Score }>();
 defineEmits<{ again: []; home: [] }>();
 
 const { t, locale } = useI18n();
+
+const mascot = useMascot();
+onMounted(() => mascot.react(summarySituation(props.score.accuracy)));
 
 const accuracy = computed(() =>
   new Intl.NumberFormat(locale.value, { style: 'percent' }).format(props.score.accuracy),
@@ -16,6 +22,11 @@ const accuracy = computed(() =>
 <template>
   <section class="summary" aria-labelledby="summary-title">
     <h1 id="summary-title" class="summary__title">{{ t('summary.title') }}</h1>
+    <MascotBubble
+      :expression="mascot.expression.value"
+      :message="mascot.message.value"
+      :size="104"
+    />
     <div class="summary__score">
       <span class="summary__accuracy" data-test="accuracy">{{ accuracy }}</span>
       <span class="summary__label">{{ t('summary.accuracy') }}</span>
@@ -49,7 +60,7 @@ const accuracy = computed(() =>
 }
 
 .summary__title {
-  margin: var(--space-5) 0 0;
+  margin: var(--space-4) 0 0;
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-black);
 }

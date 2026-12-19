@@ -3,8 +3,10 @@ import { pitchClassOf, type PitchClass } from '@/core/music/pitch';
 import { AUTO_ADVANCE_MS } from '@/stores/session';
 import { useSettingsStore } from '@/stores/settings';
 import { mountWithApp } from '@/testing/app';
+import { createTestServices } from '@/testing/services';
 import type { TestServices } from '@/testing/services';
 import { flushPromises, type VueWrapper } from '@vue/test-utils';
+import en from '../i18n/en.json';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 function heard(services: TestServices): PitchClass {
@@ -76,6 +78,38 @@ describe('session flow with the fake audio engine', () => {
     expect(wrapper.get('[data-test="progress"]').text()).toBe('2 / 20');
   });
 
+  it('the mascot listens only while the note sounds', async () => {
+    const services = createTestServices({ audioOptions: { holdPlayback: true } });
+    const mounted = await mountWithApp(App, { services });
+    await flushPromises();
+    await mounted.wrapper.get('button').trigger('click');
+    await flushPromises();
+    expect(mounted.wrapper.get('[data-expression]').classes()).toContain('mascot--listening');
+    services.audio.finishPlayback();
+    await flushPromises();
+    expect(mounted.wrapper.get('[data-expression]').classes()).not.toContain('mascot--listening');
+  });
+
+  it('the mascot reacts to each answer', async () => {
+    const { wrapper, services } = await startSession(20);
+    expect(wrapper.find('[data-test="mascot-message"]').exists()).toBe(false);
+
+    const target = heard(services);
+    await noteButton(wrapper, target).trigger('click');
+    expect(wrapper.get('[data-expression]').attributes('data-expression')).toBe('happy');
+    expect(Object.values(en.mascot.correct)).toContain(
+      wrapper.get('[data-test="mascot-message"]').text(),
+    );
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+    expect(wrapper.get('[data-expression]').attributes('data-expression')).toBe('idle');
+
+    await noteButton(wrapper, heard(services) === 0 ? 6 : 0).trigger('click');
+    expect(wrapper.get('[data-expression]').attributes('data-expression')).toBe('encouraging');
+    expect(Object.values(en.mascot.wrong)).toContain(
+      wrapper.get('[data-test="mascot-message"]').text(),
+    );
+  });
+
   it('answers from the keyboard in pool order', async () => {
     const { wrapper, services } = await startSession(20);
     const target = heard(services);
@@ -88,6 +122,19 @@ describe('session flow with the fake audio engine', () => {
     const { wrapper } = await finishTwoQuestionSession();
     expect(wrapper.get('[data-test="accuracy"]').text()).toBe('50%');
     expect(wrapper.text()).toContain('1 correct out of 2');
+  });
+
+  it('the summary mascot encourages under 80 % and is happy from 80 %', async () => {
+    const { wrapper } = await finishTwoQuestionSession();
+    expect(wrapper.get('[data-expression]').attributes('data-expression')).toBe('encouraging');
+    expect(Object.values(en.mascot.sessionLow)).toContain(
+      wrapper.get('[data-test="mascot-message"]').text(),
+    );
+
+    const perfect = await startSession(1);
+    await noteButton(perfect.wrapper, heard(perfect.services)).trigger('click');
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+    expect(perfect.wrapper.get('[data-expression]').attributes('data-expression')).toBe('happy');
   });
 
   it('Another session restarts from the summary', async () => {

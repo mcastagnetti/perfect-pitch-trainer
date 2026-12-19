@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import MascotBubble from '@/components/MascotBubble.vue';
+import { useMascot } from '@/composables/useMascot';
 import { useAudioStore } from '@/stores/audio';
 import { useProgressStore } from '@/stores/progress';
 import { useSessionStore } from '@/stores/session';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -12,6 +14,9 @@ const audio = useAudioStore();
 const progress = useProgressStore();
 const session = useSessionStore();
 const starting = ref(false);
+const mascot = useMascot();
+
+onMounted(() => mascot.react('greeting'));
 
 async function start(): Promise<void> {
   if (starting.value) return;
@@ -34,6 +39,12 @@ async function start(): Promise<void> {
       <p class="home__tagline">{{ t('home.tagline') }}</p>
       <p class="home__stage">{{ t('home.stage', { count: progress.pool.length }) }}</p>
     </div>
+    <MascotBubble
+      class="home__mascot"
+      :expression="mascot.expression.value"
+      :message="mascot.message.value"
+      :size="168"
+    />
     <div class="home__actions">
       <p v-if="audio.status === 'error'" class="home__error" role="alert">
         {{ t('home.audioError') }}
@@ -81,6 +92,10 @@ async function start(): Promise<void> {
   margin: 0;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
+}
+
+.home__mascot {
+  align-self: center;
 }
 
 .home__stage {

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import AnswerGrid, { type NoteMark } from '@/components/AnswerGrid.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import MascotBubble from '@/components/MascotBubble.vue';
 import NoteChip from '@/components/NoteChip.vue';
 import SessionSummary from '@/components/SessionSummary.vue';
+import { useMascot } from '@/composables/useMascot';
 import type { PitchClass } from '@/core/music/pitch';
 import { useAudioStore } from '@/stores/audio';
 import { useProgressStore } from '@/stores/progress';
@@ -18,6 +20,7 @@ const progress = useProgressStore();
 const audio = useAudioStore();
 const continueButton = ref<HTMLButtonElement | null>(null);
 const confirmingQuit = ref(false);
+const mascot = useMascot();
 
 const feedback = computed(() => session.feedback);
 const wrongFeedback = computed(() =>
@@ -36,6 +39,12 @@ const marks = computed(() => {
 const progressRatio = computed(() =>
   session.plannedLength === 0 ? 0 : session.answers.length / session.plannedLength,
 );
+
+// One reaction per answer: `feedback` is a new object each time, even for the same verdict.
+watch(feedback, (value) => {
+  if (value) mascot.react(value.correct ? 'correct' : 'wrong');
+  else mascot.clear();
+});
 
 watch(wrongFeedback, async (value) => {
   if (!value) return;
@@ -110,6 +119,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
       </header>
 
       <section class="session__stage" aria-live="polite">
+        <MascotBubble
+          :expression="mascot.expression.value"
+          :message="mascot.message.value"
+          :listening="session.isPlaying"
+          :size="feedback ? 88 : 112"
+        />
         <template v-if="wrongFeedback">
           <p class="session__verdict">{{ t('session.wrong') }}</p>
           <NoteChip :pitch-class="wrongFeedback.target[0]!" size="lg" />
@@ -134,13 +149,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
           {{ t('session.correct') }}
         </p>
         <template v-else>
-          <div
-            class="session__listening"
-            :class="{ 'session__listening--active': session.isPlaying }"
-            aria-hidden="true"
-          >
-            <span /><span /><span />
-          </div>
           <p class="session__prompt">
             {{ session.isPlaying ? t('session.listening') : t('session.prompt') }}
           </p>
@@ -259,34 +267,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
   font-weight: var(--font-weight-black);
 }
 
-.session__listening {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 48px;
-}
-
-.session__listening span {
-  width: 10px;
-  height: 16px;
-  border-radius: var(--radius-pill);
-  background: var(--color-primary);
-  opacity: 0.35;
-}
-
-.session__listening--active span {
-  opacity: 1;
-  animation: listen 900ms ease-in-out infinite;
-}
-
-.session__listening--active span:nth-child(2) {
-  animation-delay: 150ms;
-}
-
-.session__listening--active span:nth-child(3) {
-  animation-delay: 300ms;
-}
-
 .session__replay {
   display: flex;
   gap: var(--space-4);
@@ -332,11 +312,5 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 
 .session__continue--hidden {
   visibility: hidden;
-}
-
-@keyframes listen {
-  50% {
-    height: 40px;
-  }
 }
 </style>
