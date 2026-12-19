@@ -8,7 +8,13 @@ import type { Stage } from '@/core/learning/stage';
 import { pickTarget } from '@/core/learning/target';
 import { pickTimbre, timbrePool } from '@/core/learning/timbres';
 import { voiceTarget } from '@/core/learning/voicing';
-import { midiNote, octaveOf, type MidiNote, type PitchClass } from '@/core/music/pitch';
+import {
+  midiNote,
+  octaveOf,
+  pitchClassOf,
+  type MidiNote,
+  type PitchClass,
+} from '@/core/music/pitch';
 import type { Timbre } from '@/core/music/timbre';
 import { useServices } from '@/services';
 import { defineStore } from 'pinia';
@@ -49,8 +55,12 @@ export interface Feedback {
   correct: boolean;
   target: PitchClass[];
   answer: PitchClass[];
-  /** Which part of the wrong-answer replay is sounding, for labels. */
-  replaying: 'target' | 'answer' | null;
+  /**
+   * Which part of the wrong-answer replay is sounding, for labels. Single voice: the target, then
+   * the picked note. Chord: the target, then each of its notes alone (`replayingNote`).
+   */
+  replaying: 'target' | 'answer' | 'note' | null;
+  replayingNote: PitchClass | null;
 }
 
 export interface Introduction {
@@ -183,6 +193,7 @@ export const useSessionStore = defineStore('session', () => {
       target: current.target,
       answer: answerRecord.answer,
       replaying: null,
+      replayingNote: null,
     };
     phase.value = 'feedback';
     giveCue(correct ? 'correct' : 'wrong');
@@ -331,16 +342,16 @@ export const useSessionStore = defineStore('session', () => {
   ): Promise<void> {
     await delay(REPLAY_DELAY_MS);
     if (gen !== generation) return;
-    const replays: { part: 'target' | 'answer'; notes: MidiNote[] }[] = [
-      { part: 'target', notes: current.midiNotes },
-      { part: 'answer', notes: picked.map((pc, i) => sameOctave(pc, current.midiNotes[i])) },
-    ];
-    for (const { part, notes } of replays) {
+    for (const step of replaySteps(current, picked)) {
       if (gen !== generation || !feedback.value) return;
-      feedback.value.replaying = part;
-      await playTracked(notes, current.timbre, gen);
+      feedback.value.replaying = step.part;
+      feedback.value.replayingNote = step.note;
+      await playTracked(step.notes, current.timbre, gen);
     }
-    if (gen === generation && feedback.value) feedback.value.replaying = null;
+    if (gen === generation && feedback.value) {
+      feedback.value.replaying = null;
+      feedback.value.replayingNote = null;
+    }
   }
 
   async function playTracked(notes: MidiNote[], timbre: Timbre, gen: number): Promise<void> {
@@ -379,6 +390,30 @@ export const useSessionStore = defineStore('session', () => {
     quit,
   };
 });
+
+interface ReplayStep {
+  part: 'target' | 'answer' | 'note';
+  note: PitchClass | null;
+  notes: MidiNote[];
+}
+
+/** Spec 02, wrong feedback: what is replayed after a wrong answer, in order. */
+function replaySteps(current: Question, picked: PitchClass[]): ReplayStep[] {
+  const target: ReplayStep = { part: 'target', note: null, notes: current.midiNotes };
+  if (current.target.length === 1) {
+    const reference = current.midiNotes[0];
+    const answer = picked.map((pc) => sameOctave(pc, reference));
+    return [target, { part: 'answer', note: picked[0] ?? null, notes: answer }];
+  }
+  return [
+    target,
+    ...current.midiNotes.map((midi) => ({
+      part: 'note' as const,
+      note: pitchClassOf(midi),
+      notes: [midi],
+    })),
+  ];
+}
 
 function sameOctave(pitchClass: PitchClass, reference: MidiNote | undefined): MidiNote {
   return midiNote(pitchClass, reference === undefined ? 4 : octaveOf(reference));

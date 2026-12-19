@@ -36,6 +36,7 @@ Used on the progress wheel, per-note stats and feedback.
 - Shows **only the notes of the current pool**, in chromatic order, as large rounded buttons with the note name.
 - The grid adapts to the pool size: 2 buttons side by side, up to a 3 x 4 grid for 12 notes.
 - No piano keyboard: it suggests positions and intervals, and penalizes non-pianists.
+- Polyphony: buttons toggle (shortcut keys too) and stay highlighted while selected. Under the grid, "N notes" and a Validate button, enabled with exactly N selected (`Enter` validates). Wrong feedback marks buttons correct (filled green), wrong (filled red) and missed (dashed green outline).
 
 ## Screens
 

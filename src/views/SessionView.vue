@@ -8,7 +8,7 @@ import NoteChip from '@/components/NoteChip.vue';
 import NoteIntroduction from '@/components/NoteIntroduction.vue';
 import SessionSummary from '@/components/SessionSummary.vue';
 import { useMascot } from '@/composables/useMascot';
-import type { PitchClass } from '@/core/music/pitch';
+import { pitchClassOf, type PitchClass } from '@/core/music/pitch';
 import { useAudioStore } from '@/stores/audio';
 import { useProgressStore } from '@/stores/progress';
 import { useSessionStore } from '@/stores/session';
@@ -31,19 +31,34 @@ const feedback = computed(() => session.feedback);
 const wrongFeedback = computed(() =>
   feedback.value && !feedback.value.correct ? feedback.value : null,
 );
+const chord = computed(() => progress.stage.voices > 1);
 
 const marks = computed(() => {
   const result: Partial<Record<PitchClass, NoteMark>> = {};
   const current = feedback.value;
   if (!current) return result;
   current.answer.forEach((pc) => (result[pc] = current.target.includes(pc) ? 'correct' : 'wrong'));
-  if (!current.correct) current.target.forEach((pc) => (result[pc] = 'correct'));
+  if (!current.correct) {
+    // Single voice shows the right note; a chord tells found notes from missed ones (spec 02).
+    current.target
+      .filter((pc) => !chord.value || !current.answer.includes(pc))
+      .forEach((pc) => (result[pc] = chord.value ? 'missed' : 'correct'));
+  }
   return result;
 });
 
+/** Target notes in replay order, lowest first. */
+const replayedNotes = computed(() => session.question?.midiNotes.map(pitchClassOf) ?? []);
+const missedWithAnchor = computed(() =>
+  (wrongFeedback.value?.target ?? []).filter(
+    (pc) => !wrongFeedback.value?.answer.includes(pc) && settings.anchors[pc],
+  ),
+);
+
 const stagePrompt = computed(() => {
   if (session.phase === 'earCleaner') return t('session.earCleaner');
-  return session.isPlaying ? t('session.listening') : t('session.prompt');
+  if (session.isPlaying) return t('session.listening');
+  return chord.value ? t('session.promptChord') : t('session.prompt');
 });
 
 const progressRatio = computed(() =>
@@ -63,7 +78,8 @@ watch(wrongFeedback, async (value) => {
 });
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Enter' || confirmingQuit.value) return;
+  // defaultPrevented: the grid already used this Enter to validate a chord.
+  if (event.key !== 'Enter' || event.defaultPrevented || confirmingQuit.value) return;
   if (session.phase === 'introduction' && session.introduction?.ready) {
     event.preventDefault();
     session.beginQuestions();
@@ -139,9 +155,34 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
           :expression="mascot.expression.value"
           :message="mascot.message.value"
           :listening="session.isPlaying"
-          :size="feedback ? 88 : 112"
+          :size="feedback ? (chord ? 72 : 88) : 112"
         />
-        <template v-if="wrongFeedback">
+        <template v-if="wrongFeedback && chord">
+          <p class="session__verdict">{{ t('session.wrong') }}</p>
+          <div
+            class="session__chord"
+            :class="{ 'session__chord--active': wrongFeedback.replaying === 'target' }"
+            data-test="replay"
+          >
+            <span
+              v-for="pc in replayedNotes"
+              :key="pc"
+              class="session__chord-note"
+              :class="{
+                'session__chord-note--active':
+                  wrongFeedback.replaying === 'note' && wrongFeedback.replayingNote === pc,
+              }"
+            >
+              <NoteChip :pitch-class="pc" />
+            </span>
+          </div>
+          <p class="session__replay-caption">{{ t('session.replayChord') }}</p>
+          <div v-for="pc in missedWithAnchor" :key="pc" class="session__missed-anchor">
+            <NoteChip :pitch-class="pc" />
+            <AnchorHint :pitch-class="pc" />
+          </div>
+        </template>
+        <template v-else-if="wrongFeedback">
           <p class="session__verdict">{{ t('session.wrong') }}</p>
           <NoteChip :pitch-class="wrongFeedback.target[0]!" size="lg" />
           <AnchorHint :pitch-class="wrongFeedback.target[0]!" />
@@ -185,6 +226,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
       <footer v-if="!session.introduction" class="session__answers">
         <AnswerGrid
           :notes="progress.pool"
+          :voices="progress.stage.voices"
+          :actions="!wrongFeedback"
           :disabled="session.phase !== 'question' || confirmingQuit"
           :marks="marks"
           :aria-label="t('session.answers')"
@@ -194,7 +237,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
           ref="continueButton"
           type="button"
           class="session__continue"
-          :class="{ 'session__continue--hidden': !wrongFeedback }"
+          :class="{
+            'session__continue--hidden': !wrongFeedback,
+            'session__continue--collapsed': chord && !wrongFeedback,
+          }"
           :tabindex="wrongFeedback ? 0 : -1"
           :aria-hidden="!wrongFeedback"
           @click="session.continue"
@@ -327,6 +373,46 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
   color: var(--color-text);
 }
 
+.session__chord {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  transition: border-color 160ms ease;
+}
+
+.session__chord--active {
+  border-color: var(--color-primary);
+}
+
+.session__chord-note {
+  border-radius: var(--radius-lg);
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 160ms ease;
+}
+
+.session__chord-note--active {
+  outline-color: var(--color-primary);
+}
+
+.session__replay-caption {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.session__missed-anchor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: left;
+}
+
 .session__answers {
   display: flex;
   flex-direction: column;
@@ -347,5 +433,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 
 .session__continue--hidden {
   visibility: hidden;
+}
+
+/* With chords the grid's Validate row holds the space Continue takes during feedback. */
+.session__continue--collapsed {
+  display: none;
 }
 </style>

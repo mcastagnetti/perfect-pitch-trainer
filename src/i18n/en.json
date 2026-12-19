@@ -31,7 +31,16 @@
     "quitMessage": "Your answers so far are kept, but this session will not count toward your daily goal.",
     "quitConfirm": "Leave",
     "quitCancel": "Keep going",
-    "earCleaner": "Clearing your ears…"
+    "earCleaner": "Clearing your ears…",
+    "chordSize": "{n} notes",
+    "validate": "Validate",
+    "marks": {
+      "correct": "{note}, correct",
+      "wrong": "{note}, wrong",
+      "missed": "{note}, missed"
+    },
+    "promptChord": "Which notes are they?",
+    "replayChord": "The chord, then each note"
   },
   "summary": {
     "title": "Session complete",

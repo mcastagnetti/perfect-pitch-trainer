@@ -46,7 +46,7 @@ const SYNTH_VOLUME_DB: Record<SynthTimbre, number> = {
 
 /** The part of Sampler and PolySynth the engine uses. */
 interface Instrument {
-  triggerAttackRelease(notes: string[], duration: number, time: number): unknown;
+  triggerAttackRelease(notes: string[], duration: number, time: number, velocity?: number): unknown;
   releaseAll(): unknown;
 }
 
@@ -109,10 +109,13 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
 
     play(notes: readonly MidiNote[], timbre: Timbre, durationMs = TARGET_DURATION_MS) {
       const { tone, instruments } = requireLoaded();
+      // Linear gain per note: a chord never sounds louder than a single note (spec 03).
+      const velocity = 1 / Math.max(notes.length, 1);
       instruments[timbre].triggerAttackRelease(
         notes.map(midiToScientific),
         durationMs / 1000,
         tone.now(),
+        velocity,
       );
       return new Promise((resolve) => setTimeout(resolve, durationMs));
     },

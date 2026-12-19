@@ -31,7 +31,16 @@
     "quitMessage": "Tes réponses sont gardées, mais cette session ne comptera pas dans ton objectif du jour.",
     "quitConfirm": "Quitter",
     "quitCancel": "Continuer la session",
-    "earCleaner": "On efface ton oreille…"
+    "earCleaner": "On efface ton oreille…",
+    "chordSize": "{n} notes",
+    "validate": "Valider",
+    "marks": {
+      "correct": "{note}, juste",
+      "wrong": "{note}, faux",
+      "missed": "{note}, oubliée"
+    },
+    "promptChord": "Quelles sont ces notes ?",
+    "replayChord": "L'accord, puis chaque note"
   },
   "summary": {
     "title": "Session terminée",
