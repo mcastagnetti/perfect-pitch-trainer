@@ -72,6 +72,8 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
   let noiseEnd = -Infinity;
   let usingFallback = false;
   let samplesFailed = false;
+  // Cleaner notes start from timers, not ahead on the audio clock: Tone cannot cancel a scheduled attack.
+  const pendingCleanerNotes = new Set<ReturnType<typeof setTimeout>>();
 
   const ready = (async () => {
     const tone = await import('tone');
@@ -119,6 +121,8 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
   });
 
   function stopAll(): void {
+    for (const timer of pendingCleanerNotes) clearTimeout(timer);
+    pendingCleanerNotes.clear();
     if (!loaded) return;
     for (const instrument of Object.values(loaded.instruments)) instrument.releaseAll();
     if (noiseEnd > loaded.tone.now()) loaded.cleanerNoise.stop();
@@ -157,18 +161,27 @@ export function createToneEngine({ sampleBaseUrl }: ToneEngineOptions): AudioEng
 
     playEarCleaner(plan: EarCleanerPlan) {
       const { tone, instruments, cleanerNoise } = requireLoaded();
-      const now = tone.now();
       if (plan.mode === 'notes') {
         for (const note of plan.notes) {
-          instruments[note.timbre].triggerAttackRelease(
-            [midiToScientific(note.midi)],
-            note.durationMs / 1000,
-            now + note.startMs / 1000,
-          );
+          const trigger = () =>
+            instruments[note.timbre].triggerAttackRelease(
+              [midiToScientific(note.midi)],
+              note.durationMs / 1000,
+              tone.now(),
+            );
+          if (note.startMs <= 0) {
+            trigger();
+            continue;
+          }
+          const timer = setTimeout(() => {
+            pendingCleanerNotes.delete(timer);
+            trigger();
+          }, note.startMs);
+          pendingCleanerNotes.add(timer);
         }
       } else if (plan.mode === 'noise') {
         // Tone throws when a source starts twice at the same time. The fade-out begins at the stop time.
-        noiseStart = Math.max(now, noiseStart + 0.01);
+        noiseStart = Math.max(tone.now(), noiseStart + 0.01);
         noiseEnd = noiseStart + plan.soundMs / 1000;
         cleanerNoise.start(noiseStart).stop(noiseEnd - NOISE_FADE_S);
       }

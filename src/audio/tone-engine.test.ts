@@ -236,6 +236,7 @@ describe('ToneEngine', () => {
     });
 
     it('plays ear cleaner notes on their own timbre', async () => {
+      vi.useFakeTimers();
       const engine = createToneEngine({ sampleBaseUrl: '/' });
       await engine.ready;
       void engine.playEarCleaner({
@@ -248,6 +249,7 @@ describe('ToneEngine', () => {
         silenceMs: 400,
       });
       expect(synthFor('sine').triggerAttackRelease).toHaveBeenCalledWith(['C4'], 0.15, 10);
+      await vi.advanceTimersByTimeAsync(190);
       expect(tone.samplers[0]?.triggerAttackRelease).toHaveBeenCalledOnce();
     });
 
@@ -331,7 +333,7 @@ describe('ToneEngine', () => {
   describe('ear cleaner', () => {
     afterEach(() => vi.useRealTimers());
 
-    it('schedules each note on the audio clock and resolves after the silence', async () => {
+    it('plays each note at its start time and resolves after the silence', async () => {
       vi.useFakeTimers();
       const engine = createToneEngine({ sampleBaseUrl: '/' });
       await engine.ready;
@@ -348,11 +350,12 @@ describe('ToneEngine', () => {
         })
         .then(() => (done = true));
       const calls = tone.samplers[0]!.triggerAttackRelease.mock.calls;
-      expect(calls[0]).toEqual([['C2'], 0.15, 10]);
-      expect(calls[1]?.[0]).toEqual(['C7']);
-      expect(calls[1]?.[1]).toBe(0.15);
-      expect(calls[1]?.[2]).toBeCloseTo(10.19);
-      await vi.advanceTimersByTimeAsync(739);
+      expect(calls).toEqual([[['C2'], 0.15, 10]]);
+      await vi.advanceTimersByTimeAsync(189);
+      expect(calls).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(calls[1]).toEqual([['C7'], 0.15, 10]);
+      await vi.advanceTimersByTimeAsync(549);
       expect(done).toBe(false);
       await vi.advanceTimersByTimeAsync(1);
       await playing;
@@ -395,6 +398,27 @@ describe('ToneEngine', () => {
       await vi.advanceTimersByTimeAsync(1000);
       await playing;
       expect(done).toBe(true);
+    });
+
+    it('stopAll cancels the notes that have not started yet', async () => {
+      vi.useFakeTimers();
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      void engine.playEarCleaner({
+        mode: 'notes',
+        notes: [
+          { midi: 60, timbre: 'piano', startMs: 0, durationMs: 150 },
+          { midi: 62, timbre: 'piano', startMs: 190, durationMs: 150 },
+          { midi: 64, timbre: 'piano', startMs: 380, durationMs: 150 },
+        ],
+        soundMs: 530,
+        silenceMs: 400,
+      });
+      await vi.advanceTimersByTimeAsync(200);
+      engine.stopAll();
+      await vi.advanceTimersByTimeAsync(2000);
+      const played = tone.samplers[0]!.triggerAttackRelease.mock.calls.map((call) => call[0]);
+      expect(played).toEqual([['C4'], ['D4']]);
     });
 
     it('stopAll cuts the noise', async () => {

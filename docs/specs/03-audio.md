@@ -53,7 +53,7 @@ The sequence is drawn in `src/core` (`planEarCleaner`, with the injected RNG) an
 - Notes mode: 8 notes of 150 ms, one every 190 ms (40 ms gap, about 1.5 s of sound), then 400 ms of silence. Each note draws a pitch class, then an octave that keeps it within C2..C7 (MIDI 36..96).
 - Noise mode: 1.5 s of pink noise (about -22 dB, 150 ms fades in and out), then 400 ms of silence.
 - Off mode: 1 s of silence.
-- `playEarCleaner` resolves after the sound and the silence. `stopAll()` cuts it.
+- `playEarCleaner` resolves after the sound and the silence. `stopAll()` cuts it, including the notes not started yet: each note is triggered when it starts, never scheduled ahead on the audio clock, so quitting or backgrounding mid-cleaner leaves no stray note.
 
 ## Feedback sounds
 
