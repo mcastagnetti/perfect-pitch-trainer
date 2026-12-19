@@ -1,0 +1,84 @@
+# 04. Gamification
+
+Goal: make coming back every day easy and rewarding, without rewarding speed or guessing. There are **no points (XP)**: speed bonuses push users to answer fast, which hurts listening quality.
+
+Rules live in pure TypeScript (`src/core/gamification`), tested like the learning model.
+
+## Days
+
+A "day" is the user's local calendar day (device time zone), from 00:00 to 23:59.
+
+## Daily goal
+
+- Goal: **3 completed sessions per day** by default, configurable from 1 to 10.
+- Shown as a ring on the Home screen and on the session summary.
+- Only completed sessions count (see [02-exercise-flow.md](02-exercise-flow.md)).
+- Reaching the goal triggers a short celebration (mascot, confetti).
+
+## Streak
+
+- A day counts for the streak when the user completed **at least 1 session** that day. The daily goal is a target, not a requirement, so a busy day does not break the streak.
+- The streak is the number of consecutive counted days, including today if already counted.
+- The streak is evaluated when the app opens and after each session.
+
+## Jokers
+
+- The user earns **1 joker per 7 consecutive counted days** (on days 7, 14, 21...).
+- At most **2 jokers** held at once. Earning one while holding 2 does nothing.
+- When the app detects missed days since the last counted day, it spends one joker per missed day, oldest first. A day saved by a joker keeps the streak alive but does not increase it.
+- If there are not enough jokers for all missed days, the streak resets to 0 and the remaining jokers are kept.
+- A message explains what happened ("A joker saved your 12-day streak!").
+
+## Progress wheel
+
+A circle of 12 segments, one per pitch class, in chromatic order, each with its note color ([05-ui-ux.md](05-ui-ux.md)).
+
+Segment states for the current voice count:
+
+| State | Look |
+| --- | --- |
+| Not in pool | Light grey |
+| In pool, not mastered | Colored outline |
+| Mastered | Filled with the note color |
+| Fragile | Filled, with a small warning dot |
+
+Three concentric rings show 1, 2 and 3 voices. Inner rings stay grey until polyphony is reached.
+
+## Badges
+
+Earned once, stored with their date. Shown on a Badges screen and announced on the session summary.
+
+| Id | Name (EN) | Condition |
+| --- | --- | --- |
+| `first-session` | First steps | Complete a first session |
+| `first-perfect` | Perfect ear | 100 % on a session of at least 20 questions |
+| `note-3` | Trio | 3 single-voice notes mastered |
+| `note-6` | Half way | 6 single-voice notes mastered |
+| `note-9` | Almost there | 9 single-voice notes mastered |
+| `note-12` | Full circle | 12 single-voice notes mastered |
+| `poly-2` | Two at once | Reach 2 voices |
+| `poly-2-full` | Harmonist | All 12 notes mastered at 2 voices |
+| `poly-3` | Triads | Reach 3 voices |
+| `poly-3-full` | Chord master | All 12 notes mastered at 3 voices |
+| `streak-7` | One week | 7-day streak |
+| `streak-30` | One month | 30-day streak |
+| `streak-100` | Hundred days | 100-day streak |
+| `goal-7` | Dedicated | Daily goal reached 7 days in a row |
+| `timbre-triangle` | New sound | Triangle timbre unlocked |
+| `timbre-sawtooth` | Buzzing | Sawtooth timbre unlocked |
+| `timbre-sine` | Pure tone | Sine timbre unlocked |
+| `anchors-3` | Memory palace | Anchors written for 3 notes |
+| `comeback` | Comeback | A fragile note is no longer fragile |
+
+## Mascot
+
+A simple SVG character (a tuning fork with a face, final design open) with 4 expressions:
+
+| Expression | When |
+| --- | --- |
+| Idle | Home, waiting for an answer |
+| Happy | Correct answer, good session (≥ 80 %) |
+| Encouraging | Wrong answer, session under 80 %, streak lost |
+| Celebrating | Level-up, badge, daily goal reached, joker saving the streak |
+
+Short CSS animations (bounce, wiggle). The mascot never mocks the user. Messages are drawn from a small pool per situation, in both languages.

@@ -1,0 +1,119 @@
+# 06. Data and storage
+
+All data is stored locally in the browser with **IndexedDB** (through the `idb` library). No account, no server.
+
+## Repository layer
+
+The app never talks to IndexedDB directly. It uses repository interfaces in `src/storage`:
+
+```ts
+interface Repositories {
+  settings: SettingsRepository
+  progress: ProgressRepository
+  answers: AnswerRepository
+  sessions: SessionRepository
+  gamification: GamificationRepository
+}
+```
+
+Implementations:
+
+- `IndexedDbRepositories`: the v1 production implementation.
+- `InMemoryRepositories`: for tests.
+- Later, an online implementation (a remote database with accounts) can be added behind the same interfaces without touching the core or the UI.
+
+## Data model
+
+```ts
+type PitchClass = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
+type Timbre = 'piano' | 'triangle' | 'sawtooth' | 'sine'
+
+interface Settings {
+  locale: 'fr' | 'en'
+  notation: 'solfege' | 'letters'
+  blackKeys: 'sharps' | 'both'
+  sessionLength: number         // 10..40, default 20
+  dailyGoal: number             // 1..10, default 3
+  timbreMode: { kind: 'progressive' } | { kind: 'forced'; timbre: Timbre }
+  earCleaner: 'notes' | 'noise' | 'off'
+  coloredButtons: boolean       // default false
+  feedbackSounds: boolean
+  haptics: boolean
+  volume: number                // 0..1, default 0.8
+  anchors: Partial<Record<PitchClass, string>>
+  onboardingDone: boolean
+}
+
+interface Progress {
+  noteOrder: PitchClass[]       // 12 items, see 01-learning-model.md
+  stage: Stage
+  stageHistory: { stage: Stage; reachedAt: string }[] // ISO dates
+  pendingLevelUp: boolean       // user qualified but declined
+}
+
+interface AnswerRecord {
+  id: string
+  sessionId: string
+  answeredAt: string            // ISO date time
+  stage: Stage
+  target: PitchClass[]          // 1 to 3 items
+  midiNotes: number[]           // as played
+  timbre: Timbre
+  answer: PitchClass[]
+  correct: boolean              // whole question
+  reactionMs: number
+}
+
+interface SessionRecord {
+  id: string
+  startedAt: string
+  endedAt: string | null
+  plannedLength: number
+  answeredCount: number
+  correctCount: number
+  completed: boolean
+  day: string                   // local day, YYYY-MM-DD
+}
+
+interface GamificationState {
+  streak: number
+  lastCountedDay: string | null // YYYY-MM-DD
+  jokers: number                // 0..2
+  badges: { id: string; earnedAt: string }[]
+  unlockedTimbres: Timbre[]
+}
+```
+
+Notes:
+
+- `AnswerRecord` is append-only and is the source of truth for all statistics. Derived values (accuracy, fragile notes, mastered notes) are computed by the core, not stored, except what is needed for speed later.
+- Expected volume: about 60 to 200 answers per day, a few tens of thousands per year. IndexedDB handles that easily; queries use an index on `answeredAt` and on `stage`.
+
+## IndexedDB schema
+
+Database `chromatone`, version 1:
+
+| Store | Key | Indexes |
+| --- | --- | --- |
+| `settings` | single record `'settings'` | |
+| `progress` | single record `'progress'` | |
+| `gamification` | single record `'gamification'` | |
+| `answers` | `id` | `answeredAt`, `sessionId` |
+| `sessions` | `id` | `day` |
+
+Schema changes go through IndexedDB version upgrades with explicit migration functions.
+
+## Export and import
+
+- **Export** (Settings > Data): downloads `chromatone-backup-YYYY-MM-DD.json` containing all stores:
+
+  ```json
+  { "app": "chromatone", "schemaVersion": 1, "exportedAt": "...", "data": { "settings": {}, "progress": {}, "gamification": {}, "answers": [], "sessions": [] } }
+  ```
+
+- **Import**: pick a file, validate it (app name, schema version, shape), show a summary ("312 sessions, stage 2 voices / 5 notes, exported on ..."), then **replace** all local data after confirmation. Older schema versions are migrated; newer ones are refused with a message.
+- **Reset**: deletes everything after a confirmation that names what will be lost and suggests exporting first.
+
+## Persistence
+
+Call `navigator.storage.persist()` after the first completed session so the browser is less likely to evict data (mainly on iOS).
