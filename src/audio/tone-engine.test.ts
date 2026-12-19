@@ -12,6 +12,12 @@ const tone = vi.hoisted(() => {
     options: Record<string, unknown>;
     triggerAttackRelease: ReturnType<typeof vi.fn>;
   }[] = [];
+  const polySynths: {
+    voice: unknown;
+    options: Record<string, unknown>;
+    triggerAttackRelease: ReturnType<typeof vi.fn>;
+    releaseAll: ReturnType<typeof vi.fn>;
+  }[] = [];
   const noises: {
     options: Record<string, unknown>;
     start: ReturnType<typeof vi.fn>;
@@ -31,6 +37,7 @@ const tone = vi.hoisted(() => {
     destination,
     samplers,
     noiseSynths,
+    polySynths,
     noises,
     module: {
       start: vi.fn(() => Promise.resolve()),
@@ -42,6 +49,17 @@ const tone = vi.hoisted(() => {
         const sampler = chainable({ options, triggerAttackRelease: vi.fn(), releaseAll: vi.fn() });
         samplers.push(sampler);
         return sampler;
+      }),
+      Synth: vi.fn(),
+      PolySynth: vi.fn(function (voice: unknown, options: Record<string, unknown>) {
+        const synth = chainable({
+          voice,
+          options,
+          triggerAttackRelease: vi.fn(),
+          releaseAll: vi.fn(),
+        });
+        polySynths.push(synth);
+        return synth;
       }),
       NoiseSynth: vi.fn(function (options: Record<string, unknown>) {
         const synth = chainable({ options, triggerAttackRelease: vi.fn() });
@@ -71,6 +89,7 @@ describe('ToneEngine', () => {
     tone.samplers.length = 0;
     tone.noiseSynths.length = 0;
     tone.noises.length = 0;
+    tone.polySynths.length = 0;
     vi.clearAllMocks();
   });
 
@@ -122,6 +141,66 @@ describe('ToneEngine', () => {
     await vi.advanceTimersByTimeAsync(1);
     await playing;
     expect(done).toBe(true);
+  });
+
+  describe('synth timbres', () => {
+    function synthFor(oscillator: string) {
+      const synth = tone.polySynths.find(
+        (s) => (s.options.oscillator as { type: string }).type === oscillator,
+      );
+      if (!synth) throw new Error(`no ${oscillator} synth`);
+      return synth;
+    }
+
+    it.each(['triangle', 'sawtooth', 'sine'] as const)(
+      'plays %s on a synth with the spec envelope',
+      async (timbre) => {
+        const engine = createToneEngine({ sampleBaseUrl: '/' });
+        await engine.ready;
+        void engine.play([60, 64], timbre, 1200);
+        const synth = synthFor(timbre);
+        expect(synth.voice).toBe(tone.module.Synth);
+        expect(synth.options.envelope).toEqual({
+          attack: 0.01,
+          decay: 0.1,
+          sustain: 0.7,
+          release: 0.4,
+        });
+        expect(synth.triggerAttackRelease).toHaveBeenCalledWith(['C4', 'E4'], 1.2, 10);
+        expect(tone.samplers[0]?.triggerAttackRelease).not.toHaveBeenCalled();
+      },
+    );
+
+    it('attenuates the sawtooth and boosts the sine around the triangle level', async () => {
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      const level = (timbre: string) => synthFor(timbre).options.volume as number;
+      expect(level('sawtooth') - level('triangle')).toBeCloseTo(-8);
+      expect(level('sine') - level('triangle')).toBeCloseTo(4);
+    });
+
+    it('plays ear cleaner notes on their own timbre', async () => {
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      void engine.playEarCleaner({
+        mode: 'notes',
+        notes: [
+          { midi: 60, timbre: 'sine', startMs: 0, durationMs: 150 },
+          { midi: 62, timbre: 'piano', startMs: 190, durationMs: 150 },
+        ],
+        soundMs: 340,
+        silenceMs: 400,
+      });
+      expect(synthFor('sine').triggerAttackRelease).toHaveBeenCalledWith(['C4'], 0.15, 10);
+      expect(tone.samplers[0]?.triggerAttackRelease).toHaveBeenCalledOnce();
+    });
+
+    it('releases the synths on stopAll', async () => {
+      const engine = createToneEngine({ sampleBaseUrl: '/' });
+      await engine.ready;
+      engine.stopAll();
+      for (const synth of tone.polySynths) expect(synth.releaseAll).toHaveBeenCalled();
+    });
   });
 
   it('plays cues on unpitched noise', async () => {

@@ -43,7 +43,9 @@
     "noteAccuracyLabel": "Session accuracy",
     "notHeard": "Not heard",
     "fragile": "Fragile",
-    "fragileHint": "Fragile notes come up more often until they are solid again."
+    "fragileHint": "Fragile notes come up more often until they are solid again.",
+    "timbreUnlocked": "New sound unlocked: {timbre}",
+    "timbreUnlockedHint": "It now joins the mix of sounds your questions use."
   },
   "streak": {
     "label": "Streak",
@@ -186,6 +188,11 @@
     "sound": {
       "title": "Sound and feel",
       "volume": "Volume",
+      "timbre": "Sound",
+      "timbreHint": "The mix draws from every sound you unlocked. More sounds unlock as you master notes.",
+      "timbreModes": {
+        "mix": "Mix"
+      },
       "feedbackSounds": "Feedback sounds",
       "feedbackSoundsHint": "A short sound when you answer.",
       "haptics": "Haptics",
@@ -306,5 +313,11 @@
       "mastered": "Mastered",
       "fragile": "Fragile"
     }
+  },
+  "timbres": {
+    "piano": "Piano",
+    "triangle": "Triangle",
+    "sawtooth": "Sawtooth",
+    "sine": "Sine"
   }
 }

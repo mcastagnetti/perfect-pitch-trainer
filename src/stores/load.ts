@@ -10,10 +10,11 @@ import { reportStorageError } from './storage-errors';
  */
 export async function loadPersistedStores(pinia: Pinia): Promise<void> {
   const gamification = useGamificationStore(pinia);
-  await Promise.all([
-    useSettingsStore(pinia).load(),
-    useProgressStore(pinia).load(),
-    gamification.load(),
-  ]).catch(reportStorageError);
+  const progress = useProgressStore(pinia);
+  await Promise.all([useSettingsStore(pinia).load(), progress.load(), gamification.load()]).catch(
+    reportStorageError,
+  );
   gamification.refresh();
+  // Catches up states saved before unlocks existed or imported from a backup; not announced.
+  gamification.unlockTimbres(progress.stage, progress.noteOrder);
 }
