@@ -38,7 +38,12 @@
     "accuracy": "Précision",
     "detail": "{correct} bonnes réponses sur {answered}",
     "again": "Nouvelle session",
-    "home": "Accueil"
+    "home": "Accueil",
+    "perNote": "Précision par note",
+    "noteAccuracyLabel": "Précision de la session",
+    "notHeard": "Pas entendue",
+    "fragile": "Fragile",
+    "fragileHint": "Les notes fragiles reviennent plus souvent jusqu'à ce qu'elles soient de nouveau solides."
   },
   "mascot": {
     "greeting": {
