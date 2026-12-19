@@ -47,7 +47,9 @@
     "confusions": {
       "title": "Principales confusions",
       "item": "Tu as entendu {heard} comme {answered} {n} fois"
-    }
+    },
+    "timbreUnlocked": "Nouveau son débloqué : {timbre}",
+    "timbreUnlockedHint": "Il rejoint le mélange de sons utilisé par tes questions."
   },
   "streak": {
     "label": "Série",
@@ -190,6 +192,11 @@
     "sound": {
       "title": "Son et ressenti",
       "volume": "Volume",
+      "timbre": "Son",
+      "timbreHint": "Le mélange pioche parmi tous les sons débloqués. D'autres sons se débloquent quand tu maîtrises des notes.",
+      "timbreModes": {
+        "mix": "Mélange"
+      },
       "feedbackSounds": "Sons de retour",
       "feedbackSoundsHint": "Un court son quand tu réponds.",
       "haptics": "Vibrations",
@@ -345,5 +352,11 @@
       "empty": "Pas encore de passage de niveau. Le premier apparaîtra ici.",
       "entry": "{stage}, atteint le {date}"
     }
+  },
+  "timbres": {
+    "piano": "Piano",
+    "triangle": "Triangle",
+    "sawtooth": "Dent de scie",
+    "sine": "Sinus"
   }
 }

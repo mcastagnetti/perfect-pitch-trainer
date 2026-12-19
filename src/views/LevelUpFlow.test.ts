@@ -94,6 +94,22 @@ describe('level-up flow', () => {
     expect(wrapper.get('[data-test="progress"]').text()).toBe('1 / 10');
   });
 
+  it('announces a timbre unlocked by the level-up on the summary', async () => {
+    const stage: Stage = { voices: 1, poolSize: 6 };
+    const { wrapper, services } = await openApp({
+      stage,
+      answers: goodRecord(60, stage, [0, 6, 9, 3, 4, 10]),
+    });
+    await tapStart(wrapper);
+    await answerAll(wrapper, services);
+    expect(wrapper.find('[data-test="timbre-unlock"]').exists()).toBe(false);
+
+    await wrapper.get('[data-test="level-up-accept"]').trigger('click');
+    const notice = wrapper.get('[data-test="timbre-unlock"]');
+    expect(notice.attributes('role')).toBe('status');
+    expect(notice.text()).toContain('New sound unlocked: Triangle');
+  });
+
   it('Enter starts the questions once the introduction is over', async () => {
     const { wrapper } = await openApp({ stage: { voices: 1, poolSize: 3 }, answers: [] });
     await tapStart(wrapper);

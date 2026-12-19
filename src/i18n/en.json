@@ -47,7 +47,9 @@
     "confusions": {
       "title": "Top confusions",
       "item": "You heard {heard} as {answered} {n} time | You heard {heard} as {answered} {n} times"
-    }
+    },
+    "timbreUnlocked": "New sound unlocked: {timbre}",
+    "timbreUnlockedHint": "It now joins the mix of sounds your questions use."
   },
   "streak": {
     "label": "Streak",
@@ -190,6 +192,11 @@
     "sound": {
       "title": "Sound and feel",
       "volume": "Volume",
+      "timbre": "Sound",
+      "timbreHint": "The mix draws from every sound you unlocked. More sounds unlock as you master notes.",
+      "timbreModes": {
+        "mix": "Mix"
+      },
       "feedbackSounds": "Feedback sounds",
       "feedbackSoundsHint": "A short sound when you answer.",
       "haptics": "Haptics",
@@ -345,5 +352,11 @@
       "empty": "No level-up yet. Your first one will show up here.",
       "entry": "{stage}, reached on {date}"
     }
+  },
+  "timbres": {
+    "piano": "Piano",
+    "triangle": "Triangle",
+    "sawtooth": "Sawtooth",
+    "sine": "Sine"
   }
 }

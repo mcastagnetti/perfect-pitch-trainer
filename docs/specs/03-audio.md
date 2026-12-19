@@ -19,12 +19,16 @@ Sine is last because it has no harmonics and is the hardest timbre for absolute 
 
 When a timbre is unlocked, the user gets a notification on the summary screen and a badge ([04-gamification.md](04-gamification.md)).
 
+Unlocks happen when the user accepts the level-up that brings the count to the threshold, so the notification appears on that session's summary, once the level-up dialog closes. Unlocks are stored in `GamificationState.unlockedTimbres` and never taken back. On app open the stored list catches up with the progress without a notification (data saved before unlocks existed, or an imported backup).
+
 ### Timbre mode (setting)
 
 - **Progressive mix** (default): each question uses a timbre drawn at random from the unlocked ones, piano with weight 2, others with weight 1.
-- **Forced**: the user picks one unlocked timbre; every question uses it.
+- **Forced**: the user picks one unlocked timbre; every question uses it. A forced timbre that is not unlocked (after an import) falls back to the progressive mix.
 
-The timbre used is stored in each `AnswerRecord`, so stats can be split per timbre later.
+Settings show one choice: "Mix", then each unlocked timbre (piano first).
+
+A new note's introduction (spec 01) always plays on the piano. The timbre used is stored in each `AnswerRecord`, so stats can be split per timbre later.
 
 ### Sound shaping
 
@@ -42,7 +46,7 @@ The timbre used is stored in each `AnswerRecord`, so stats can be split per timb
 
 ## Ear cleaner sounds
 
-Played with the current question's timbre pool (random timbre per cleaner note, among unlocked timbres), or pink noise (`Tone.Noise`) in noise mode. See [02-exercise-flow.md](02-exercise-flow.md).
+Played with the current question's timbre pool (random timbre per cleaner note, uniform: the unlocked timbres in progressive mode, the forced timbre alone in forced mode), or pink noise (`Tone.Noise`) in noise mode. See [02-exercise-flow.md](02-exercise-flow.md).
 
 The sequence is drawn in `src/core` (`planEarCleaner`, with the injected RNG) and handed to the engine as an `EarCleanerPlan`, so the engine stays free of randomness:
 
