@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AudioFallbackNotice from '@/components/AudioFallbackNotice.vue';
 import HomeStreak from '@/components/gamification/HomeStreak.vue';
 import MascotBubble from '@/components/MascotBubble.vue';
 import HomeProgress from '@/components/wheel/HomeProgress.vue';
@@ -56,6 +57,7 @@ async function start(): Promise<void> {
       <p v-if="audio.status === 'error'" class="home__error" role="alert">
         {{ t('home.audioError') }}
       </p>
+      <AudioFallbackNotice />
       <button
         type="button"
         class="home__start"

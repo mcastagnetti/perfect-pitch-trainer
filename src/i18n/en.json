@@ -9,6 +9,9 @@
     "loading": "Loading sounds…",
     "audioError": "The sounds could not be loaded. Check your connection and reload the page."
   },
+  "audio": {
+    "fallback": "The piano sounds could not be loaded. A simple synth sound is used instead."
+  },
   "notes": {
     "natural": "{name}",
     "sharp": "{name} sharp",
@@ -20,6 +23,7 @@
     "progressLabel": "Question {current} of {total}",
     "close": "Leave the session",
     "listening": "Listen…",
+    "soundHint": "No sound? Check silent mode and volume.",
     "prompt": "Which note is it?",
     "correct": "Correct!",
     "wrong": "It was",

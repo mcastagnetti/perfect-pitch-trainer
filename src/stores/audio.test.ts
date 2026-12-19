@@ -1,5 +1,6 @@
 import { createTestPinia } from '@/testing/pinia';
 import { createTestServices } from '@/testing/services';
+import { flushPromises } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 import { useAudioStore } from './audio';
@@ -32,5 +33,25 @@ describe('audio store', () => {
     await useAudioStore().previewNote(9);
     expect(services.audio.calls.map((c) => c.type)).toContain('unlock');
     expect(services.audio.lastPlay()).toMatchObject({ notes: [69], timbre: 'piano' });
+  });
+
+  it('reports loading, then ready, without fallback when the samples load', async () => {
+    let resolveReady!: () => void;
+    const ready = new Promise<void>((resolve) => (resolveReady = resolve));
+    createTestPinia(createTestServices({ audioOptions: { ready } }));
+    const audio = useAudioStore();
+    expect(audio.status).toBe('loading');
+    resolveReady();
+    await flushPromises();
+    expect(audio.status).toBe('ready');
+    expect(audio.fallback).toBe(false);
+  });
+
+  it('is ready with the fallback flag when the piano samples failed', async () => {
+    createTestPinia(createTestServices({ audioOptions: { usingFallback: true } }));
+    const audio = useAudioStore();
+    await flushPromises();
+    expect(audio.status).toBe('ready');
+    expect(audio.fallback).toBe(true);
   });
 });

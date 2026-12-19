@@ -19,17 +19,21 @@ export interface FakeAudioEngineOptions {
   holdPlayback?: boolean;
   /** Default: already resolved. */
   ready?: Promise<void>;
+  /** Simulates failed piano samples. Default: false. */
+  usingFallback?: boolean;
 }
 
 /** Records every call for assertions. Makes no sound. */
 export class FakeAudioEngine implements AudioEngine {
   readonly calls: AudioCall[] = [];
   readonly ready: Promise<void>;
+  readonly usingFallback: boolean;
   private readonly holdPlayback: boolean;
   private pending: (() => void)[] = [];
 
   constructor(options: FakeAudioEngineOptions = {}) {
     this.ready = options.ready ?? Promise.resolve();
+    this.usingFallback = options.usingFallback ?? false;
     this.holdPlayback = options.holdPlayback ?? false;
   }
 

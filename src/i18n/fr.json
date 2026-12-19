@@ -9,6 +9,9 @@
     "loading": "Chargement des sons…",
     "audioError": "Les sons n'ont pas pu être chargés. Vérifie ta connexion et recharge la page."
   },
+  "audio": {
+    "fallback": "Les sons de piano n'ont pas pu être chargés. Un son de synthé simple les remplace."
+  },
   "notes": {
     "natural": "{name}",
     "sharp": "{name} dièse",
@@ -20,6 +23,7 @@
     "progressLabel": "Question {current} sur {total}",
     "close": "Quitter la session",
     "listening": "Écoute…",
+    "soundHint": "Pas de son ? Vérifie le mode silencieux et le volume.",
     "prompt": "Quelle est cette note ?",
     "correct": "Bravo !",
     "wrong": "C'était",

@@ -75,5 +75,5 @@ Shown when the last question is answered:
 ## Edge cases
 
 - **Audio not ready** (samples still loading): the Start button shows a loading state; if samples fail, the session falls back to the triangle synth and a notice is shown.
-- **App backgrounded mid-question**: on return, the current question is replayed (it was not answered).
-- **iOS silent switch** can mute web audio. If the first session gets no answer within 10 s, show a hint "No sound? Check silent mode and volume."
+- **App backgrounded mid-question**: on return, the current question is replayed (it was not answered). Reaction time restarts at the replay. An interrupted ear cleaner is skipped, a correct-answer delay resumes, a wrong-answer replay is not repeated.
+- **iOS silent switch** can mute web audio. If the first session gets no answer within 10 s (time in the background not counted), show a hint "No sound? Check silent mode and volume." until the first answer.

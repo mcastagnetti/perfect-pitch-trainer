@@ -244,3 +244,47 @@ async function finishTwoQuestionSession() {
   await flushPromises();
   return mounted;
 }
+
+describe('session edge cases in the app', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.body.innerHTML = '';
+  });
+
+  function setHidden(hidden: boolean) {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }
+
+  it('replays the unanswered question when the app comes back to the foreground', async () => {
+    const { services } = await startSession(5);
+    const asked = services.audio.lastPlay();
+    setHidden(true);
+    setHidden(false);
+    await flushPromises();
+    expect(services.audio.plays).toHaveLength(2);
+    expect(services.audio.lastPlay()).toEqual(asked);
+  });
+
+  it('keeps the notice about the fallback synth visible during the session', async () => {
+    const mounted = await mountWithApp(App, {
+      services: createTestServices({ audioOptions: { usingFallback: true } }),
+    });
+    useSettingsStore().sessionLength = 5;
+    await flushPromises();
+    await mounted.wrapper.get('button').trigger('click');
+    await flushPromises();
+    expect(mounted.wrapper.get('[data-test="audio-fallback"]').text()).toBe(en.audio.fallback);
+  });
+
+  it('shows the silent mode hint after 10 s without an answer, until the first answer', async () => {
+    const { wrapper, services } = await startSession(5);
+    expect(wrapper.find('[data-test="sound-hint"]').exists()).toBe(false);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(wrapper.get('[data-test="sound-hint"]').text()).toBe(en.session.soundHint);
+    await noteButton(wrapper, heard(services)).trigger('click');
+    expect(wrapper.find('[data-test="sound-hint"]').exists()).toBe(false);
+  });
+});

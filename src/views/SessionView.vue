@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AnswerGrid, { type NoteMark } from '@/components/AnswerGrid.vue';
+import AudioFallbackNotice from '@/components/AudioFallbackNotice.vue';
 import AnchorHint from '@/components/AnchorHint.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import LevelUpDialog from '@/components/LevelUpDialog.vue';
@@ -133,6 +134,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
           t('session.progress', session.progress)
         }}</span>
       </header>
+
+      <AudioFallbackNotice />
+      <p v-if="session.soundHint" class="session__sound-hint" role="status" data-test="sound-hint">
+        {{ t('session.soundHint') }}
+      </p>
 
       <section v-if="!session.introduction" class="session__stage" aria-live="polite">
         <MascotBubble
@@ -286,6 +292,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
+  text-align: center;
+}
+
+.session__sound-hint {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
   text-align: center;
 }
 
