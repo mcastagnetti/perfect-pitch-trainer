@@ -144,6 +144,19 @@ describe('ear cleaner', () => {
     expect(services.audio.plays).toHaveLength(1);
   });
 
+  it('quitting during it saves the session as incomplete', async () => {
+    const { services, session } = holdingSetup(3);
+    session.start();
+    services.audio.finishPlayback();
+    answerCorrectly(services, session);
+    await vi.advanceTimersByTimeAsync(AUTO_ADVANCE_MS);
+    session.quit();
+    await flushPromises();
+    const [record] = await services.repositories.sessions.all();
+    expect(record).toMatchObject({ answeredCount: 1, completed: false });
+    expect(record?.endedAt).not.toBeNull();
+  });
+
   it('still asks the next question when the engine fails to play the cleaner', async () => {
     const { services, session } = setup();
     services.audio.playEarCleaner = () => Promise.reject(new Error('not ready'));

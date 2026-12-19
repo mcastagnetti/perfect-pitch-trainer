@@ -2,7 +2,9 @@ import type { FeedbackCue } from '@/audio/engine';
 import { planEarCleaner } from '@/core/music/ear-cleaner';
 import { localDay } from '@/core/gamification/days';
 import { isCorrectAnswer, scoreAnswers, type AnswerRecord } from '@/core/learning/answer';
+import { addedNote, introductionNotes, nextStage } from '@/core/learning/level-up';
 import type { SessionRecord } from '@/core/learning/session';
+import type { Stage } from '@/core/learning/stage';
 import { pickTarget } from '@/core/learning/target';
 import { voiceTarget } from '@/core/learning/voicing';
 import { midiNote, octaveOf, type MidiNote, type PitchClass } from '@/core/music/pitch';
@@ -10,6 +12,7 @@ import type { Timbre } from '@/core/music/timbre';
 import { useServices } from '@/services';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
+import { useGamificationStore } from './gamification';
 import { useProgressStore } from './progress';
 import { useSettingsStore } from './settings';
 import { reportStorageError } from './storage-errors';
@@ -18,14 +21,18 @@ import { reportStorageError } from './storage-errors';
 export const AUTO_ADVANCE_MS = 600;
 /** Lets the wrong cue fade before the target is replayed. */
 export const REPLAY_DELAY_MS = 400;
+/** Silence between the plays of a new note's introduction. */
+export const INTRODUCTION_GAP_MS = 600;
 
 /**
- * idle -> question -> feedback -> earCleaner -> question ... -> finished.
+ * idle -> [introduction] -> question -> feedback -> earCleaner -> question ... -> finished.
+ * `introduction`: first session at a stage that added a note; unscored, the user starts the questions.
  * `question`: the target was played (or is playing), the grid is enabled.
  * `feedback`: answered; correct auto-advances, wrong waits for `continue()`.
  * `earCleaner`: interference sound before the next question; never before the first or after the last.
  */
-export type SessionPhase = 'idle' | 'question' | 'feedback' | 'earCleaner' | 'finished';
+export type SessionPhase =
+  'idle' | 'introduction' | 'question' | 'feedback' | 'earCleaner' | 'finished';
 
 export interface Question {
   /** 0-based. */
@@ -45,10 +52,25 @@ export interface Feedback {
   replaying: 'target' | 'answer' | null;
 }
 
+export interface Introduction {
+  note: PitchClass;
+  /** Plays started so far (1..INTRODUCTION_PLAYS). */
+  played: number;
+  /** All plays done: the user can start the questions. */
+  ready: boolean;
+}
+
+export interface LevelUpProposal {
+  stage: Stage;
+  /** `null` when the next stage changes the voice count instead of adding a note. */
+  note: PitchClass | null;
+}
+
 export const useSessionStore = defineStore('session', () => {
   const { audio, haptics, rng, clock, newId, repositories, storagePersistence } = useServices();
   const settings = useSettingsStore();
   const progress = useProgressStore();
+  const gamification = useGamificationStore();
 
   const phase = ref<SessionPhase>('idle');
   const sessionId = ref<string | null>(null);
@@ -59,6 +81,9 @@ export const useSessionStore = defineStore('session', () => {
   const answers = shallowRef<readonly AnswerRecord[]>([]);
   /** True while a target or replay sounds (listening animation). */
   const isPlaying = ref(false);
+  const introduction = ref<Introduction | null>(null);
+  /** Set when a finished session leaves the user qualified (spec 01). */
+  const levelUp = ref<LevelUpProposal | null>(null);
 
   // Bumped on every question change so stale async continuations do nothing.
   let generation = 0;
@@ -88,6 +113,32 @@ export const useSessionStore = defineStore('session', () => {
       day: localDay(now),
     };
     void saveRecord();
+    const note = progress.introducedNote;
+    if (note === null) askQuestion(0);
+    else introduce(note);
+  }
+
+  function introduce(note: PitchClass): void {
+    generation += 1;
+    phase.value = 'introduction';
+    introduction.value = { note, played: 0, ready: false };
+    void playIntroduction(introductionNotes(note, rng), generation);
+  }
+
+  async function playIntroduction(notes: MidiNote[], gen: number): Promise<void> {
+    for (const [i, note] of notes.entries()) {
+      if (i > 0) await delay(INTRODUCTION_GAP_MS);
+      if (gen !== generation || !introduction.value) return;
+      introduction.value.played = i + 1;
+      await playTracked([note], 'piano', gen);
+    }
+    if (gen === generation && introduction.value) introduction.value.ready = true;
+  }
+
+  /** Ends the introduction once its plays are done. */
+  function beginQuestions(): void {
+    if (phase.value !== 'introduction' || !introduction.value?.ready) return;
+    introduction.value = null;
     askQuestion(0);
   }
 
@@ -150,7 +201,9 @@ export const useSessionStore = defineStore('session', () => {
       generation += 1;
       question.value = null;
       isPlaying.value = false;
+      if (record) gamification.recordCompletedSession(record.day);
       phase.value = 'finished';
+      proposeLevelUp();
       void completeRecord();
       return;
     }
@@ -178,12 +231,39 @@ export const useSessionStore = defineStore('session', () => {
     askQuestion(next);
   }
 
+  function proposeLevelUp(): void {
+    const next = nextStage(progress.stage);
+    if (!next || !progress.qualified) {
+      // pendingLevelUp means "qualified but declined": it lapses when the user no longer qualifies.
+      progress.pendingLevelUp = false;
+      return;
+    }
+    levelUp.value = { stage: next, note: addedNote(next, progress.noteOrder) };
+  }
+
+  function acceptLevelUp(): void {
+    if (!levelUp.value) return;
+    levelUp.value = null;
+    progress.acceptLevelUp();
+  }
+
+  function declineLevelUp(): void {
+    if (!levelUp.value) return;
+    levelUp.value = null;
+    progress.declineLevelUp();
+  }
+
   /**
    * Leaves the session (the view asks for confirmation first). Answers already given stay in the
    * history; an unfinished session is saved as incomplete.
    */
   function quit(): void {
-    if (phase.value === 'question' || phase.value === 'feedback') {
+    if (
+      phase.value === 'introduction' ||
+      phase.value === 'question' ||
+      phase.value === 'feedback' ||
+      phase.value === 'earCleaner'
+    ) {
       updateRecord({ endedAt: new Date(clock()).toISOString() });
     }
     reset();
@@ -199,6 +279,8 @@ export const useSessionStore = defineStore('session', () => {
     feedback.value = null;
     answers.value = [];
     isPlaying.value = false;
+    introduction.value = null;
+    levelUp.value = null;
     record = null;
   }
 
@@ -277,11 +359,16 @@ export const useSessionStore = defineStore('session', () => {
     feedback,
     answers,
     isPlaying,
+    introduction,
+    levelUp,
     progress: progressLabel,
     score,
     start,
     answer,
     continue: continueSession,
+    beginQuestions,
+    acceptLevelUp,
+    declineLevelUp,
     quit,
   };
 });

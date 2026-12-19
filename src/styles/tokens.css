@@ -12,6 +12,9 @@
   --color-success: #1f9d55;
   --color-error: #d64545;
   --color-focus: #4f46e5;
+  /* Streak flame and joker star */
+  --color-streak: #f97316;
+  --color-joker: #eab308;
 
   /* Note colors: hsl(pitchClass * 30, 75%, L), L tuned per hue. -ink is the text color on top. */
   --note-0: hsl(0, 75%, 55%);

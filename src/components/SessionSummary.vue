@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import MascotBubble from '@/components/MascotBubble.vue';
 import SessionNoteAccuracy from '@/components/SessionNoteAccuracy.vue';
+import SummaryStreak from '@/components/gamification/SummaryStreak.vue';
 import { useMascot } from '@/composables/useMascot';
-import { summarySituation } from '@/core/mascot/mascot';
+import { summarySituation, type MascotSituation } from '@/core/mascot/mascot';
 import type { Score } from '@/core/learning/answer';
+import { useGamificationStore } from '@/stores/gamification';
 import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -13,7 +15,16 @@ defineEmits<{ again: []; home: [] }>();
 const { t, locale } = useI18n();
 
 const mascot = useMascot();
-onMounted(() => mascot.react(summarySituation(props.score.accuracy)));
+const gamification = useGamificationStore();
+onMounted(() => mascot.react(situation()));
+
+/** Celebrations (spec 04) take over from the accuracy reaction. */
+function situation(): MascotSituation {
+  const outcome = gamification.lastSession;
+  if (outcome?.goalJustReached) return 'dailyGoal';
+  if (outcome?.notice?.kind === 'jokerSaved') return 'jokerSaved';
+  return summarySituation(props.score.accuracy);
+}
 
 const accuracy = computed(() =>
   new Intl.NumberFormat(locale.value, { style: 'percent' }).format(props.score.accuracy),
@@ -36,6 +47,7 @@ const accuracy = computed(() =>
       }}</span>
     </div>
     <SessionNoteAccuracy />
+    <SummaryStreak />
     <div class="summary__actions">
       <button
         type="button"
