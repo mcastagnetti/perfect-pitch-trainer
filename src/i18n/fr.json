@@ -31,7 +31,8 @@
     "quitTitle": "Quitter la session ?",
     "quitMessage": "Tes réponses sont gardées, mais cette session ne comptera pas dans ton objectif du jour.",
     "quitConfirm": "Quitter",
-    "quitCancel": "Continuer la session"
+    "quitCancel": "Continuer la session",
+    "earCleaner": "On efface ton oreille…"
   },
   "summary": {
     "title": "Session terminée",
@@ -189,7 +190,13 @@
       "feedbackSounds": "Sons de retour",
       "feedbackSoundsHint": "Un court son quand tu réponds.",
       "haptics": "Vibrations",
-      "hapticsHint": "Une courte vibration quand tu réponds, si ton appareil le permet."
+      "hapticsHint": "Une courte vibration quand tu réponds, si ton appareil le permet.",
+      "earCleaner": "Effaceur d'oreille",
+      "earCleanerModes": {
+        "notes": "Notes aléatoires",
+        "noise": "Bruit",
+        "off": "Aucun"
+      }
     },
     "anchors": {
       "title": "Ancres",

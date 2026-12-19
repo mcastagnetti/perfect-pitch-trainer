@@ -74,6 +74,17 @@ describe('SettingsView', () => {
     expect(settings.blackKeys).toBe('both');
   });
 
+  it('chooses the ear cleaner mode, random notes by default', async () => {
+    const { wrapper, settings } = await mountSettings();
+    const cleaner = row(wrapper, 'ear-cleaner');
+    expect(settings.earCleaner).toBe('notes');
+    expect(cleaner.get('input[value="notes"]').element).toHaveProperty('checked', true);
+    await cleaner.get('input[value="noise"]').setValue(true);
+    expect(settings.earCleaner).toBe('noise');
+    await cleaner.get('input[value="off"]').setValue(true);
+    expect(settings.earCleaner).toBe('off');
+  });
+
   it('sets the volume from the slider', async () => {
     const { wrapper, settings } = await mountSettings();
     await row(wrapper, 'volume').get('input[type="range"]').setValue('40');

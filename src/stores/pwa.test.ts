@@ -1,3 +1,4 @@
+import { pitchClassOf } from '@/core/music/pitch';
 import { createTestPinia } from '@/testing/pinia';
 import { createTestServices } from '@/testing/services';
 import { describe, expect, it, vi } from 'vitest';
@@ -31,6 +32,19 @@ describe('update banner', () => {
     expect(pwa.bannerVisible).toBe(false);
     session.answer([0]);
     expect(session.phase).toBe('feedback');
+    expect(pwa.bannerVisible).toBe(false);
+  });
+
+  it('stays hidden while the ear cleaner plays', async () => {
+    const services = createTestServices({ audioOptions: { holdPlayback: true } });
+    createTestPinia(services);
+    const pwa = usePwaStore();
+    const session = useSessionStore();
+    pwa.markUpdateAvailable();
+    session.start();
+    session.answer([pitchClassOf(services.audio.lastPlay()!.notes[0]!)]);
+    session.continue();
+    expect(session.phase).toBe('earCleaner');
     expect(pwa.bannerVisible).toBe(false);
   });
 

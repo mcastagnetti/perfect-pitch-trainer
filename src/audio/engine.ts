@@ -1,3 +1,4 @@
+import type { EarCleanerPlan } from '@/core/music/ear-cleaner';
 import type { MidiNote } from '@/core/music/pitch';
 import type { Timbre } from '@/core/music/timbre';
 
@@ -14,6 +15,8 @@ export interface AudioEngine {
   unlock(): Promise<void>;
   /** Plays notes together. Resolves when `durationMs` has elapsed (the release tail may still ring). */
   play(notes: readonly MidiNote[], timbre: Timbre, durationMs?: number): Promise<void>;
+  /** Interference sound between questions. Resolves after the sound and the silence that follows it. */
+  playEarCleaner(plan: EarCleanerPlan): Promise<void>;
   /** Short non-pitched sound, never usable as a pitch reference. */
   playCue(cue: FeedbackCue): void;
   /** 0..1 master volume. */
